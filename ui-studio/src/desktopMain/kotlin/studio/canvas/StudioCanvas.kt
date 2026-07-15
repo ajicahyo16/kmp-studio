@@ -1,14 +1,16 @@
 package studio.canvas
 
-import androidx.compose.foundation.background
+
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,11 +18,24 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.ExperimentalComposeUiApi
 import studio.devices.DeviceFrame
 import studio.devices.DeviceModel
 import studio.devices.DeviceRegistry
@@ -35,6 +50,7 @@ import studio.screenshot.ScreenshotMetadata
 import studio.screenshot.ScreenshotResolution
 import studio.accessibility.AccessibilityFilter
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StudioCanvas(
     selectedScreenId: String,
@@ -45,6 +61,8 @@ fun StudioCanvas(
     orientation: DeviceOrientation,
     scale: Float,
     fitToCanvas: Boolean,
+    canvasOffsetX: Float,
+    canvasOffsetY: Float,
     showDeviceFrame: Boolean,
     showSafeArea: Boolean,
     showSystemBars: Boolean,
@@ -70,6 +88,8 @@ fun StudioCanvas(
     scenarioStepIndex: Int = -1,
     onEvent: (String, String) -> Unit,
     screenshotController: ScreenshotController,
+    onCanvasZoomChanged: (Float) -> Unit,
+    onCanvasPan: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val screen = StudioPreviewRegistry.findById(selectedScreenId) ?: StudioPreviewRegistry.previews.first()
@@ -113,35 +133,148 @@ fun StudioCanvas(
         }
     }
 
+    val canvasBackground = MaterialTheme.colorScheme.surfaceVariant
+    val dotColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f)
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
+            .clipToBounds()
+            .drawBehind {
+                // Draw dot grid background
+                drawRect(canvasBackground)
+                val gridSpacing = 20f * scale
+                val dotRadius = 1.5f * scale.coerceIn(0.5f, 1.5f)
+                val offsetX = canvasOffsetX % gridSpacing
+                val offsetY = canvasOffsetY % gridSpacing
+                var x = offsetX
+                while (x < size.width) {
+                    var y = offsetY
+                    while (y < size.height) {
+                        drawCircle(
+                            color = dotColor,
+                            radius = dotRadius,
+                            center = Offset(x, y),
+                        )
+                        y += gridSpacing
+                    }
+                    x += gridSpacing
+                }
+            }
+            .onPointerEvent(PointerEventType.Scroll) { event ->
+                if (event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed) {
+                    val delta = event.changes.firstOrNull()?.scrollDelta?.y ?: 0f
+                    if (delta != 0f) {
+                        val factor = if (delta < 0f) 1.1f else 0.9f
+                        onCanvasZoomChanged((scale * factor).coerceIn(0.2f, 2f))
+                        event.changes.forEach { it.consume() }
+                    }
+                }
+            }
+            .pointerInput(Unit) {
+                detectDragGestures { change, dragAmount ->
+                    change.consume()
+                    onCanvasPan(dragAmount.x, dragAmount.y)
+                }
+            },
     ) {
         val density = LocalDensity.current
-        if (multiDeviceMode) {
-            LazyRow(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(32.dp),
-                horizontalArrangement = Arrangement.spacedBy(36.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(selectedDevices, key = { it.id }) { device ->
-                    val configuration = device.configuration(orientation)
-                    val resolvedScale = if (fitToCanvas) {
-                        calculateDeviceScale(
-                            viewportWidthDp = configuration.widthDp + if (showDeviceFrame) 16f else 0f,
-                            viewportHeightDp = configuration.heightDp + if (showDeviceFrame) 16f else 0f,
-                            availableWidthPx = with(density) { 360.dp.toPx() },
-                            availableHeightPx = with(density) { (maxHeight - 88.dp).toPx() },
-                            density = density,
-                            paddingPx = 0f,
-                        )
-                    } else scale
+        val canvasWidth = maxWidth
+        val canvasHeight = maxHeight
+        val centerOffsetX = with(density) { (canvasWidth / 2).toPx() } + canvasOffsetX
+        val centerOffsetY = with(density) { (canvasHeight / 2).toPx() } + canvasOffsetY
 
+        // Content layer — all devices are placed here, transformed by pan+zoom
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = centerOffsetX
+                    translationY = centerOffsetY
+                    scaleX = 1f  // zoom is applied per-device
+                    scaleY = 1f
+                    transformOrigin = TransformOrigin(0f, 0f)
+                },
+        ) {
+            if (multiDeviceMode) {
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(36.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    selectedDevices.forEach { device ->
+                        key(device.id) {
+                            val configuration = device.configuration(orientation)
+                            val resolvedScale = if (fitToCanvas) {
+                                calculateDeviceScale(
+                                    viewportWidthDp = configuration.widthDp + if (showDeviceFrame) 16f else 0f,
+                                    viewportHeightDp = configuration.heightDp + if (showDeviceFrame) 16f else 0f,
+                                    availableWidthPx = with(density) { 360.dp.toPx() },
+                                    availableHeightPx = with(density) { (canvasHeight - 88.dp).toPx() },
+                                    density = density,
+                                    paddingPx = 0f,
+                                )
+                            } else scale
+
+                            DevicePreview(
+                                device = device,
+                                screen = screen,
+                                previewStateId = previewState.id,
+                                orientation = orientation,
+                                scale = resolvedScale,
+                                showDeviceFrame = showDeviceFrame,
+                                showSafeArea = showSafeArea,
+                                showSystemBars = showSystemBars,
+                                showGrid = showGrid,
+                                keyboardVisible = keyboardVisible,
+                                keyboardHeightDp = keyboardHeightDp,
+                                keyboardBehavior = keyboardBehavior,
+                                fontScale = fontScale,
+                                locale = locale,
+                                accessibilityFilter = accessibilityFilter,
+                                showTouchTargets = showTouchTargets,
+                                showTextDiagnostics = showTextDiagnostics,
+                                reduceMotion = reduceMotion,
+                                darkTheme = darkTheme,
+                                animationPlaying = animationPlaying,
+                                animationDurationMultiplier = animationDurationMultiplier,
+                                animationRefreshRateHz = animationRefreshRateHz,
+                                animationRestartKey = animationRestartKey,
+                                runtimeEnvironment = runtimeEnvironment,
+                                previewInstanceKey = previewInstanceKey,
+                                onEvent = onEvent,
+                                captureMode = if (device.id == primaryDevice.id) screenshotController.mode else null,
+                                captureModifier = if (device.id == primaryDevice.id) captureModifier else Modifier,
+                            )
+                        }
+                    }
+                }
+            } else {
+                val configuration = primaryDevice.configuration(orientation)
+                val resolvedScale = if (fitToCanvas) {
+                    calculateDeviceScale(
+                        viewportWidthDp = configuration.widthDp + if (showDeviceFrame) 16f else 0f,
+                        viewportHeightDp = configuration.heightDp + if (showDeviceFrame) 16f else 0f,
+                        availableWidthPx = with(density) { canvasWidth.toPx() },
+                        availableHeightPx = with(density) { canvasHeight.toPx() },
+                        density = density,
+                        paddingPx = with(density) { 56.dp.toPx() },
+                    )
+                } else scale
+
+                // Offset to center the device within the transformed space
+                val frameExtra = if (showDeviceFrame) 16.dp else 0.dp
+                val deviceWidthPx = with(density) { (configuration.widthDp.dp + frameExtra).toPx() } * resolvedScale
+                val deviceHeightPx = with(density) { (configuration.heightDp.dp + frameExtra).toPx() } * resolvedScale
+
+                Box(
+                    modifier = Modifier.graphicsLayer {
+                        translationX = -deviceWidthPx / 2f
+                        translationY = -deviceHeightPx / 2f
+                    },
+                ) {
                     DevicePreview(
-                        device = device,
+                        device = primaryDevice,
                         screen = screen,
                         previewStateId = previewState.id,
                         orientation = orientation,
@@ -159,6 +292,7 @@ fun StudioCanvas(
                         showTouchTargets = showTouchTargets,
                         showTextDiagnostics = showTextDiagnostics,
                         reduceMotion = reduceMotion,
+                        darkTheme = darkTheme,
                         animationPlaying = animationPlaying,
                         animationDurationMultiplier = animationDurationMultiplier,
                         animationRefreshRateHz = animationRefreshRateHz,
@@ -166,53 +300,11 @@ fun StudioCanvas(
                         runtimeEnvironment = runtimeEnvironment,
                         previewInstanceKey = previewInstanceKey,
                         onEvent = onEvent,
-                        captureMode = if (device.id == primaryDevice.id) screenshotController.mode else null,
-                        captureModifier = if (device.id == primaryDevice.id) captureModifier else Modifier,
+                        captureMode = screenshotController.mode,
+                        captureModifier = captureModifier,
                     )
                 }
             }
-        } else {
-            val configuration = primaryDevice.configuration(orientation)
-            val resolvedScale = if (fitToCanvas) {
-                calculateDeviceScale(
-                    viewportWidthDp = configuration.widthDp + if (showDeviceFrame) 16f else 0f,
-                    viewportHeightDp = configuration.heightDp + if (showDeviceFrame) 16f else 0f,
-                    availableWidthPx = with(density) { maxWidth.toPx() },
-                    availableHeightPx = with(density) { maxHeight.toPx() },
-                    density = density,
-                    paddingPx = with(density) { 56.dp.toPx() },
-                )
-            } else scale
-
-            DevicePreview(
-                device = primaryDevice,
-                screen = screen,
-                previewStateId = previewState.id,
-                orientation = orientation,
-                scale = resolvedScale,
-                showDeviceFrame = showDeviceFrame,
-                showSafeArea = showSafeArea,
-                showSystemBars = showSystemBars,
-                showGrid = showGrid,
-                keyboardVisible = keyboardVisible,
-                keyboardHeightDp = keyboardHeightDp,
-                keyboardBehavior = keyboardBehavior,
-                fontScale = fontScale,
-                locale = locale,
-                accessibilityFilter = accessibilityFilter,
-                showTouchTargets = showTouchTargets,
-                showTextDiagnostics = showTextDiagnostics,
-                reduceMotion = reduceMotion,
-                animationPlaying = animationPlaying,
-                animationDurationMultiplier = animationDurationMultiplier,
-                animationRefreshRateHz = animationRefreshRateHz,
-                animationRestartKey = animationRestartKey,
-                runtimeEnvironment = runtimeEnvironment,
-                previewInstanceKey = previewInstanceKey,
-                onEvent = onEvent,
-                captureMode = screenshotController.mode,
-                captureModifier = captureModifier,
-            )
         }
 
         studio.performance.PerformanceMonitorPanel(
@@ -244,6 +336,7 @@ private fun DevicePreview(
     showTouchTargets: Boolean,
     showTextDiagnostics: Boolean,
     reduceMotion: Boolean,
+    darkTheme: Boolean,
     animationPlaying: Boolean,
     animationDurationMultiplier: Float,
     animationRefreshRateHz: Int,
@@ -261,10 +354,15 @@ private fun DevicePreview(
             modifier = Modifier.padding(bottom = 12.dp),
             style = MaterialTheme.typography.labelLarge,
         )
-        DeviceFrame(
+        val frameExtra = if (showDeviceFrame) 16.dp else 0.dp
+        val surfaceWidth = configuration.widthDp.dp + frameExtra
+        val surfaceHeight = configuration.heightDp.dp + frameExtra
+        Box(
+            modifier = Modifier.width(surfaceWidth * scale).height(surfaceHeight * scale),
+        ) {
+          DeviceFrame(
             device = device,
             orientation = orientation,
-            scale = scale,
             showFrame = showDeviceFrame,
             showSystemBars = showSystemBars,
             showSafeArea = showSafeArea,
@@ -278,6 +376,7 @@ private fun DevicePreview(
             showTouchTargets = showTouchTargets,
             showTextDiagnostics = showTextDiagnostics,
             reduceMotion = reduceMotion,
+            darkTheme = darkTheme,
             animationPlaying = animationPlaying,
             animationDurationMultiplier = animationDurationMultiplier,
             animationRefreshRateHz = animationRefreshRateHz,
@@ -285,10 +384,16 @@ private fun DevicePreview(
             runtimeEnvironment = runtimeEnvironment,
             captureMode = captureMode,
             captureModifier = captureModifier,
+            modifier = Modifier.graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            },
         ) {
             key(previewInstanceKey) {
                 screen.content(previewStateId) { action -> onEvent(screen.name, action) }
             }
+          }
         }
     }
 }

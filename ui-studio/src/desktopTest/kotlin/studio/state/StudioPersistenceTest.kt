@@ -36,6 +36,18 @@ class StudioPersistenceTest {
     }
 
     @Test
+    fun `manual canvas zoom is clamped and disables auto fit`() {
+        val holder = StudioStateHolder()
+
+        holder.setScale(0.1f)
+        assertEquals(0.2f, holder.state.scale)
+        assertEquals(false, holder.state.fitToCanvas)
+
+        holder.setScale(3f)
+        assertEquals(2f, holder.state.scale)
+    }
+
+    @Test
     fun `preferences round trip restores workspace settings`() {
         val node = Preferences.userRoot().node("studio/kmp-ui-studio-tests/${System.nanoTime()}")
         try {
@@ -117,7 +129,7 @@ class StudioPersistenceTest {
             assertEquals(StudioState().selectedScreenId, restored.selectedScreenId)
             assertEquals(StudioState().selectedDeviceId, restored.selectedDeviceId)
             assertEquals(StudioState().orientation, restored.orientation)
-            assertEquals(1.5f, restored.scale)
+            assertEquals(2f, restored.scale)
             assertEquals(180f, restored.sidebarWidthDp)
             assertEquals(StudioState().animationDurationMultiplier, restored.animationDurationMultiplier)
             assertEquals(StudioState().animationRefreshRateHz, restored.animationRefreshRateHz)

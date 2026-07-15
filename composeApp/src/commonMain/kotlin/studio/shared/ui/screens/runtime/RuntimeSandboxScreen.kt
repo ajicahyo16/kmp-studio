@@ -285,8 +285,8 @@ fun RuntimeSandboxScreen(
                                         drawCircle(Color.White, radius = 4f)
                                     }
                                 }
-                                Text("Lat: %.4f".format(env.location.latitude), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Lon: %.4f".format(env.location.longitude), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Lat: ${env.location.latitude.toCoordinateText()}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Lon: ${env.location.longitude.toCoordinateText()}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
@@ -419,4 +419,12 @@ fun RuntimeSandboxScreen(
             }
         }
     }
+}
+
+private fun Double.toCoordinateText(): String {
+    val scaled = kotlin.math.round(this * 10_000).toLong()
+    val sign = if (scaled < 0) "-" else ""
+    val absolute = kotlin.math.abs(scaled)
+    val fraction = (absolute % 10_000).toString().padStart(4, '0')
+    return "$sign${absolute / 10_000}.$fraction"
 }

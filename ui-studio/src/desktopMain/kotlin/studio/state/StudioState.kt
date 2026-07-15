@@ -23,6 +23,8 @@ data class StudioState(
     val orientation: DeviceOrientation = DeviceOrientation.Portrait,
     val scale: Float = 0.7f,
     val fitToCanvas: Boolean = true,
+    val canvasOffsetX: Float = 0f,
+    val canvasOffsetY: Float = 0f,
     val showDeviceFrame: Boolean = true,
     val showSafeArea: Boolean = false,
     val showSystemBars: Boolean = true,
@@ -284,11 +286,23 @@ class StudioStateHolder(
     }
 
     fun setScale(scale: Float) {
-        state = state.copy(scale = scale.coerceIn(0.25f, 1.5f), fitToCanvas = false)
+        state = state.copy(scale = scale.coerceIn(0.2f, 2f), fitToCanvas = false)
+    }
+
+    fun setCanvasOffset(x: Float, y: Float) {
+        state = state.copy(canvasOffsetX = x, canvasOffsetY = y)
+    }
+
+    fun panCanvas(deltaX: Float, deltaY: Float) {
+        state = state.copy(
+            canvasOffsetX = state.canvasOffsetX + deltaX,
+            canvasOffsetY = state.canvasOffsetY + deltaY,
+            fitToCanvas = false,
+        )
     }
 
     fun setFitToCanvas(enabled: Boolean) {
-        state = state.copy(fitToCanvas = enabled)
+        state = state.copy(fitToCanvas = enabled, canvasOffsetX = 0f, canvasOffsetY = 0f)
     }
 
     fun setShowDeviceFrame(enabled: Boolean) {

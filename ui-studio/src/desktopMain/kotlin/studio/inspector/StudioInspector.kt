@@ -193,14 +193,34 @@ fun StudioInspector(
             )
         }
 
-        SettingSwitch("Fit to canvas", state.fitToCanvas, onFitToCanvasChanged)
-        Text("Scale ${(state.scale * 100).toInt()}%")
+        SettingSwitch("Fit device to canvas", state.fitToCanvas, onFitToCanvasChanged)
+        Text(if (state.fitToCanvas) "Canvas zoom · Auto fit" else "Canvas zoom ${(state.scale * 100).toInt()}%")
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(0.25f, 0.5f, 0.75f, 1f).forEach { zoom ->
+                OutlinedButton(
+                    onClick = { onScaleChanged(zoom) },
+                    enabled = state.fitToCanvas || state.scale != zoom,
+                    modifier = Modifier.weight(1f),
+                ) { Text("${(zoom * 100).toInt()}%") }
+            }
+        }
         Slider(
             value = state.scale,
             onValueChange = onScaleChanged,
-            valueRange = 0.25f..1.5f,
+            valueRange = 0.2f..2f,
             enabled = !state.fitToCanvas,
         )
+        Text(
+            "Cmd/Ctrl + scroll to zoom · layout stays at ${configuration.widthDp.toInt()} × ${configuration.heightDp.toInt()} dp",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (!state.fitToCanvas && state.scale < 0.35f) {
+            Text(
+                "Preview is heavily downscaled. Inspect typography at 50% or higher.",
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         SettingSwitch("Device frame", state.showDeviceFrame, onShowDeviceFrameChanged)
         SettingSwitch("System bars", state.showSystemBars, onShowSystemBarsChanged)
         SettingSwitch("Safe area", state.showSafeArea, onShowSafeAreaChanged)

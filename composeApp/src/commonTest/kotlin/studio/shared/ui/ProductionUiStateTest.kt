@@ -13,6 +13,9 @@ import studio.shared.ui.screens.timeline.TimelineUiState
 import androidx.compose.ui.unit.dp
 import studio.shared.environment.WindowWidthClass
 import studio.shared.environment.calculateWindowWidthClass
+import studio.shared.ui.theme.AppDarkColorScheme
+import studio.shared.ui.theme.AppLightColorScheme
+import androidx.compose.ui.graphics.Color
 
 class ProductionUiStateTest {
     @Test
@@ -45,5 +48,13 @@ class ProductionUiStateTest {
         assertEquals(WindowWidthClass.Compact, calculateWindowWidthClass(599.dp))
         assertEquals(WindowWidthClass.Medium, calculateWindowWidthClass(600.dp))
         assertEquals(WindowWidthClass.Expanded, calculateWindowWidthClass(840.dp))
+    }
+
+    @Test
+    fun `production color schemes are explicit and stable`() {
+        assertEquals(Color(0xFF4F46E5), AppLightColorScheme.primary)
+        assertEquals(Color(0xFFFFFBFE), AppLightColorScheme.background)
+        assertEquals(Color(0xFFC5C0FF), AppDarkColorScheme.primary)
+        assertEquals(Color(0xFF1C1B1F), AppDarkColorScheme.background)
     }
 }

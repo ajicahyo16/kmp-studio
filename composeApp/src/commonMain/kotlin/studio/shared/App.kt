@@ -1,7 +1,7 @@
 package studio.shared
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -10,10 +10,11 @@ import studio.shared.environment.AppWindowInfo
 import studio.shared.environment.DeviceOrientation
 import studio.shared.environment.DevicePlatform
 import studio.shared.environment.LocalAppWindowInfo
+import studio.shared.ui.theme.AppTheme
 
 @Composable
-fun App(platform: DevicePlatform, modifier: Modifier = Modifier) {
-    MaterialTheme {
+fun App(platform: DevicePlatform, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme()) {
+    AppTheme(darkTheme = darkTheme) {
         BoxWithConstraints(modifier) {
             val density = LocalDensity.current
             CompositionLocalProvider(

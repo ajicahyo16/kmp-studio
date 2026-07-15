@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -19,8 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -39,12 +39,12 @@ import studio.screenshot.ScreenshotMode
 import studio.accessibility.AccessibilityFilter
 import studio.accessibility.AccessibilityOverlay
 import studio.accessibility.accessibilityFilter
+import studio.shared.ui.theme.AppTheme
 
 @Composable
 fun DeviceFrame(
     device: DeviceModel,
     orientation: DeviceOrientation,
-    scale: Float,
     showFrame: Boolean,
     showSystemBars: Boolean,
     showSafeArea: Boolean,
@@ -58,6 +58,7 @@ fun DeviceFrame(
     showTouchTargets: Boolean,
     showTextDiagnostics: Boolean,
     reduceMotion: Boolean,
+    darkTheme: Boolean,
     animationPlaying: Boolean,
     animationDurationMultiplier: Float,
     animationRefreshRateHz: Int,
@@ -65,6 +66,7 @@ fun DeviceFrame(
     runtimeEnvironment: RuntimeEnvironment,
     captureMode: ScreenshotMode? = null,
     captureModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val configuration = device.configuration(orientation)
@@ -78,20 +80,11 @@ fun DeviceFrame(
     val outerWidth = viewportWidth + framePadding * 2
     val outerHeight = viewportHeight + framePadding * 2
 
-    Box(
-        modifier = Modifier
-            .width(outerWidth * scale)
-            .height(outerHeight * scale),
-    ) {
-        Box(
-            modifier = Modifier
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    transformOrigin = TransformOrigin(0f, 0f)
-                }
-                .width(outerWidth)
-                .height(outerHeight)
+    AppTheme(darkTheme = darkTheme) {
+      Box(
+            modifier = modifier
+                .requiredWidth(outerWidth)
+                .requiredHeight(outerHeight)
                 .then(if (captureMode == ScreenshotMode.DeviceFrame) captureModifier else Modifier)
                 .then(
                     if (showFrame) {
@@ -104,7 +97,7 @@ fun DeviceFrame(
                         Modifier
                     },
                 ),
-        ) {
+    ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -191,7 +184,7 @@ fun DeviceFrame(
                     )
                 }
             }
-        }
+      }
     }
 }
 

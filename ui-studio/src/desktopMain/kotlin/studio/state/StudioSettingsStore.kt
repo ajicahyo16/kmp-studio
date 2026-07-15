@@ -44,7 +44,7 @@ class PreferencesStudioSettingsStore(
                 .filterTo(linkedSetOf()) { DeviceRegistry.findById(it) != null },
             multiDeviceMode = preferences.getBoolean("multiDeviceMode", defaults.multiDeviceMode),
             orientation = enumValue(preferences.get("orientation", defaults.orientation.name), defaults.orientation),
-            scale = preferences.getFloat("scale", defaults.scale).coerceIn(0.25f, 1.5f),
+            scale = preferences.getFloat("scale", defaults.scale).coerceIn(0.2f, 2f),
             fitToCanvas = preferences.getBoolean("fitToCanvas", defaults.fitToCanvas),
             showDeviceFrame = preferences.getBoolean("showDeviceFrame", defaults.showDeviceFrame),
             showSafeArea = preferences.getBoolean("showSafeArea", defaults.showSafeArea),

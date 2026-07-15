@@ -193,6 +193,8 @@ fun UiStudioApp() {
                             orientation = state.orientation,
                             scale = state.scale,
                             fitToCanvas = state.fitToCanvas,
+                            canvasOffsetX = state.canvasOffsetX,
+                            canvasOffsetY = state.canvasOffsetY,
                             showDeviceFrame = state.showDeviceFrame,
                             showSafeArea = state.showSafeArea,
                             showSystemBars = state.showSystemBars,
@@ -241,6 +243,8 @@ fun UiStudioApp() {
                             previewInstanceKey = state.previewInstanceKey,
                             onEvent = eventLogger::log,
                             screenshotController = screenshotController,
+                            onCanvasZoomChanged = stateHolder::setScale,
+                            onCanvasPan = stateHolder::panCanvas,
                             modifier = Modifier.fillMaxSize(),
                         )
                         Box(
