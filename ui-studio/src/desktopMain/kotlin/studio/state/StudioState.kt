@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import studio.devices.DeviceRegistry
 import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 import studio.shared.environment.DeviceOrientation
 import studio.shared.environment.LifecycleState
 import studio.shared.environment.PermissionState
@@ -12,6 +13,7 @@ import studio.shared.environment.NetworkStatus
 import studio.shared.environment.AnimationScenario
 import studio.shared.environment.ScenarioAction
 import studio.accessibility.AccessibilityFilter
+import studio.shared.ui.theme.MaterialYouStyle
 
 data class StudioState(
     val selectedScreenId: String = "timeline",
@@ -42,6 +44,10 @@ data class StudioState(
     val inspectorWidthDp: Float = 400f,
     val inspectorDock: InspectorDock = InspectorDock.Right,
     val darkTheme: Boolean = false,
+    val materialYouEnabled: Boolean = false,
+    val materialYouSeedArgb: Long = 0xFF6750A4L,
+    val materialYouStyle: MaterialYouStyle = MaterialYouStyle.TonalSpot,
+    val materialYouContrast: Float = 0f,
     val accessibilityFilter: AccessibilityFilter = AccessibilityFilter.None,
     val showTouchTargets: Boolean = false,
     val showTextDiagnostics: Boolean = false,
@@ -85,6 +91,7 @@ enum class InspectorDock {
 class StudioStateHolder(
     initialState: StudioState = StudioState(),
     private val onStateChanged: (StudioState) -> Unit = {},
+    private val registry: StudioRegistry = StudioPreviewRegistry.default,
 ) {
     private val stateValue = mutableStateOf(initialState)
     var state: StudioState
@@ -95,7 +102,7 @@ class StudioStateHolder(
         }
 
     fun selectScreen(screenId: String) {
-        val screen = StudioPreviewRegistry.findById(screenId) ?: return
+        val screen = registry.findById(screenId) ?: return
         state = state.copy(
             selectedScreenId = screen.id,
             selectedPreviewStateId = screen.defaultPreviewState.id,
@@ -103,13 +110,29 @@ class StudioStateHolder(
     }
 
     fun selectPreviewState(previewStateId: String) {
-        val screen = StudioPreviewRegistry.findById(state.selectedScreenId) ?: return
+        val screen = registry.findById(state.selectedScreenId) ?: return
         val previewState = screen.previewStates.firstOrNull { it.id == previewStateId } ?: return
         state = state.copy(selectedPreviewStateId = previewState.id)
     }
 
     fun setDarkTheme(enabled: Boolean) {
         state = state.copy(darkTheme = enabled)
+    }
+
+    fun setMaterialYouEnabled(enabled: Boolean) {
+        state = state.copy(materialYouEnabled = enabled)
+    }
+
+    fun setMaterialYouSeed(argb: Long) {
+        state = state.copy(materialYouSeedArgb = argb)
+    }
+
+    fun setMaterialYouStyle(style: MaterialYouStyle) {
+        state = state.copy(materialYouStyle = style)
+    }
+
+    fun setMaterialYouContrast(contrast: Float) {
+        state = state.copy(materialYouContrast = contrast.coerceIn(-1f, 1f))
     }
 
     fun setAccessibilityFilter(filter: AccessibilityFilter) {

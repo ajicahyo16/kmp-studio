@@ -3,6 +3,7 @@ package studio.app
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import studio.registry.StudioPreviewRegistry
 
 fun main() = application {
     Window(
@@ -10,6 +11,6 @@ fun main() = application {
         title = "KMP UI Studio",
     ) {
         window.minimumSize = java.awt.Dimension(900, 600)
-        UiStudioApp()
+        UiStudioApp(registry = StudioPreviewRegistry.default)
     }
 }

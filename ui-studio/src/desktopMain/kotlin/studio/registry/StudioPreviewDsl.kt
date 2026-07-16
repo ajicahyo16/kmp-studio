@@ -61,6 +61,53 @@ fun studioComponent(
     .apply(block)
     .build()
 
+/** A named, deterministic value rendered by a typed Studio preview. */
+data class StudioState<T>(
+    val id: String,
+    val name: String,
+    val value: T,
+    val description: String? = null,
+)
+
+fun <T> studioState(
+    id: String,
+    name: String,
+    value: T,
+    description: String? = null,
+): StudioState<T> = StudioState(id, name, value, description)
+
+class StudioRenderScope internal constructor(
+    private val eventSink: (String) -> Unit,
+) {
+    fun emitEvent(event: Any) = eventSink(event.toString())
+}
+
+/**
+ * Registers a stateless Compose screen without exposing Studio's internal renderer contract.
+ * The selected state value is resolved and passed directly to [content].
+ */
+fun <T> studioScreen(
+    id: String,
+    name: String,
+    states: List<StudioState<T>>,
+    category: String = "General",
+    content: @Composable StudioRenderScope.(state: T) -> Unit,
+): StudioScreenDefinition {
+    require(id.isNotBlank()) { "Screen id must not be blank" }
+    require(states.isNotEmpty()) { "Screen $id requires at least one state" }
+    require(states.map { it.id }.distinct().size == states.size) { "Screen state ids must be unique for $id" }
+    return StudioScreenDefinition(
+        id = id,
+        name = name,
+        category = category,
+        previewStates = states.map { StudioPreviewState(it.id, it.name, it.description) },
+        content = { stateId, onEvent ->
+            val state = states.firstOrNull { it.id == stateId } ?: states.first()
+            StudioRenderScope(onEvent).content(state.value)
+        },
+    )
+}
+
 @StudioPreviewDsl
 class AnimationScenarioBuilder {
     internal val steps = mutableListOf<AnimationStep>()

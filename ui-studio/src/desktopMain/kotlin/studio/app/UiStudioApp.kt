@@ -52,11 +52,13 @@ import studio.state.InspectorDock
 import studio.screenshot.ScreenshotController
 import studio.devices.DeviceSetRegistry
 import studio.devices.CalibratedProfileController
+import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 
 @Composable
-fun UiStudioApp() {
-    val settingsStore = remember { PreferencesStudioSettingsStore() }
-    val stateHolder = remember { StudioStateHolder(settingsStore.load(), settingsStore::save) }
+fun UiStudioApp(registry: StudioRegistry = StudioPreviewRegistry.default) {
+    val settingsStore = remember(registry) { PreferencesStudioSettingsStore(registry = registry) }
+    val stateHolder = remember(registry) { StudioStateHolder(settingsStore.load(), settingsStore::save, registry) }
     val eventLogger = remember { StudioEventLogger() }
     val screenshotController = remember { ScreenshotController() }
     val profileController = remember { CalibratedProfileController() }
@@ -160,6 +162,7 @@ fun UiStudioApp() {
                     } else {
                         Box(Modifier.width(state.sidebarWidthDp.dp).fillMaxHeight()) {
                             StudioSidebar(
+                                registry = registry,
                                 selectedScreenId = state.selectedScreenId,
                                 searchRequestKey = state.searchRequestKey,
                                 onScreenSelected = stateHolder::selectScreen,
@@ -185,6 +188,7 @@ fun UiStudioApp() {
                     }
                     Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                         StudioCanvas(
+                            registry = registry,
                             selectedScreenId = state.selectedScreenId,
                             selectedPreviewStateId = state.selectedPreviewStateId,
                             selectedDeviceId = state.selectedDeviceId,
@@ -205,6 +209,10 @@ fun UiStudioApp() {
                             fontScale = state.fontScale,
                             locale = state.locale,
                             darkTheme = state.darkTheme,
+                            materialYouEnabled = state.materialYouEnabled,
+                            materialYouSeedArgb = state.materialYouSeedArgb,
+                            materialYouStyle = state.materialYouStyle,
+                            materialYouContrast = state.materialYouContrast,
                             accessibilityFilter = state.accessibilityFilter,
                             showTouchTargets = state.showTouchTargets,
                             showTextDiagnostics = state.showTextDiagnostics,
@@ -276,6 +284,7 @@ fun UiStudioApp() {
                                     }
                                 } else {
                                     StudioInspector(
+                                        registry = registry,
                                         state = state,
                                         onCollapse = { stateHolder.setInspectorCollapsed(true) },
                                         onDockChanged = stateHolder::setInspectorDock,
@@ -302,6 +311,10 @@ fun UiStudioApp() {
                                         onFontScaleChanged = stateHolder::setFontScale,
                                         onLocaleChanged = stateHolder::setLocale,
                                         onDarkThemeChanged = stateHolder::setDarkTheme,
+                                        onMaterialYouEnabledChanged = stateHolder::setMaterialYouEnabled,
+                                        onMaterialYouSeedChanged = stateHolder::setMaterialYouSeed,
+                                        onMaterialYouStyleChanged = stateHolder::setMaterialYouStyle,
+                                        onMaterialYouContrastChanged = stateHolder::setMaterialYouContrast,
                                         onAccessibilityFilterChanged = stateHolder::setAccessibilityFilter,
                                         onShowTouchTargetsChanged = stateHolder::setShowTouchTargets,
                                         onShowTextDiagnosticsChanged = stateHolder::setShowTextDiagnostics,

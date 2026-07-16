@@ -41,7 +41,7 @@ import studio.devices.DeviceModel
 import studio.devices.DeviceRegistry
 import studio.devices.calculateDeviceScale
 import studio.registry.StudioScreenDefinition
-import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 import studio.shared.environment.DeviceOrientation
 import studio.shared.environment.RuntimeEnvironment
 import studio.state.KeyboardBehavior
@@ -49,10 +49,12 @@ import studio.screenshot.ScreenshotController
 import studio.screenshot.ScreenshotMetadata
 import studio.screenshot.ScreenshotResolution
 import studio.accessibility.AccessibilityFilter
+import studio.shared.ui.theme.MaterialYouStyle
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun StudioCanvas(
+    registry: StudioRegistry,
     selectedScreenId: String,
     selectedPreviewStateId: String,
     selectedDeviceId: String,
@@ -73,6 +75,10 @@ fun StudioCanvas(
     fontScale: Float,
     locale: String,
     darkTheme: Boolean,
+    materialYouEnabled: Boolean,
+    materialYouSeedArgb: Long,
+    materialYouStyle: MaterialYouStyle,
+    materialYouContrast: Float,
     accessibilityFilter: AccessibilityFilter,
     showTouchTargets: Boolean,
     showTextDiagnostics: Boolean,
@@ -92,7 +98,7 @@ fun StudioCanvas(
     onCanvasPan: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val screen = StudioPreviewRegistry.findById(selectedScreenId) ?: StudioPreviewRegistry.previews.first()
+    val screen = registry.findById(selectedScreenId) ?: registry.defaultPreview
     val previewState = screen.resolvePreviewState(selectedPreviewStateId)
     val primaryDevice = DeviceRegistry.findById(selectedDeviceId) ?: DeviceRegistry.devices.first()
     val selectedDevices = DeviceRegistry.devices.filter { it.id in selectedDeviceIds }
@@ -113,7 +119,17 @@ fun StudioCanvas(
     val screenshotMetadata = ScreenshotMetadata(
         previewId = screen.id,
         deviceId = primaryDevice.id,
-        theme = if (darkTheme) "dark" else "light",
+        theme = buildString {
+            append(if (darkTheme) "dark" else "light")
+            if (materialYouEnabled) {
+                append("-material-you-")
+                append(materialYouStyle.name.lowercase())
+                append("-")
+                append(materialYouSeedArgb.toString(16))
+                append("-contrast-")
+                append((materialYouContrast * 100).toInt())
+            }
+        },
         stateId = if (scenarioRunning && selectedScenarioId != null) {
             "${selectedScenarioId}-step${scenarioStepIndex}"
         } else {
@@ -236,6 +252,10 @@ fun StudioCanvas(
                                 showTextDiagnostics = showTextDiagnostics,
                                 reduceMotion = reduceMotion,
                                 darkTheme = darkTheme,
+                                materialYouEnabled = materialYouEnabled,
+                                materialYouSeedArgb = materialYouSeedArgb,
+                                materialYouStyle = materialYouStyle,
+                                materialYouContrast = materialYouContrast,
                                 animationPlaying = animationPlaying,
                                 animationDurationMultiplier = animationDurationMultiplier,
                                 animationRefreshRateHz = animationRefreshRateHz,
@@ -293,6 +313,10 @@ fun StudioCanvas(
                         showTextDiagnostics = showTextDiagnostics,
                         reduceMotion = reduceMotion,
                         darkTheme = darkTheme,
+                        materialYouEnabled = materialYouEnabled,
+                        materialYouSeedArgb = materialYouSeedArgb,
+                        materialYouStyle = materialYouStyle,
+                        materialYouContrast = materialYouContrast,
                         animationPlaying = animationPlaying,
                         animationDurationMultiplier = animationDurationMultiplier,
                         animationRefreshRateHz = animationRefreshRateHz,
@@ -337,6 +361,10 @@ private fun DevicePreview(
     showTextDiagnostics: Boolean,
     reduceMotion: Boolean,
     darkTheme: Boolean,
+    materialYouEnabled: Boolean,
+    materialYouSeedArgb: Long,
+    materialYouStyle: MaterialYouStyle,
+    materialYouContrast: Float,
     animationPlaying: Boolean,
     animationDurationMultiplier: Float,
     animationRefreshRateHz: Int,
@@ -377,6 +405,10 @@ private fun DevicePreview(
             showTextDiagnostics = showTextDiagnostics,
             reduceMotion = reduceMotion,
             darkTheme = darkTheme,
+            materialYouEnabled = materialYouEnabled,
+            materialYouSeedArgb = materialYouSeedArgb,
+            materialYouStyle = materialYouStyle,
+            materialYouContrast = materialYouContrast,
             animationPlaying = animationPlaying,
             animationDurationMultiplier = animationDurationMultiplier,
             animationRefreshRateHz = animationRefreshRateHz,

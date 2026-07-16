@@ -56,23 +56,17 @@ object StudioScreenRegistry {
                 )
             },
         ),
-        StudioScreenDefinition(
+        studioScreen(
             id = "profile",
             name = "Profile",
             category = "Account",
-            previewStates = listOf(
-                state("default", "Default"),
-                state("loading", "Loading"),
-                state("empty", "Empty"),
-                state("verified", "Verified User"),
-                state("long-bio", "Long Bio"),
-            ),
-            content = { stateId, onEvent ->
-                var state by remember(stateId) { mutableStateOf(ProfilePreviewData.forState(stateId)) }
+            states = ProfilePreviewData.states,
+        ) { initialState ->
+                var state by remember(initialState) { mutableStateOf(initialState) }
                 ProfileScreen(
                     state = state,
                     onAction = { action ->
-                        onEvent(action.toString())
+                        emitEvent(action)
                         when (action) {
                             ProfileAction.FollowClicked -> state = state.copy(isFollowing = !state.isFollowing)
                             ProfileAction.MessageClicked,
@@ -81,8 +75,7 @@ object StudioScreenRegistry {
                         }
                     },
                 )
-            },
-        ),
+        },
         StudioScreenDefinition(
             id = "chat-room",
             name = "Chat Room",

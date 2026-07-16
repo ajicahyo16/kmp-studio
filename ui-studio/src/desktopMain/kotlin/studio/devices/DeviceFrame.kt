@@ -40,6 +40,8 @@ import studio.accessibility.AccessibilityFilter
 import studio.accessibility.AccessibilityOverlay
 import studio.accessibility.accessibilityFilter
 import studio.shared.ui.theme.AppTheme
+import studio.shared.ui.theme.MaterialYouStyle
+import studio.shared.ui.theme.materialYouColorScheme
 
 @Composable
 fun DeviceFrame(
@@ -59,6 +61,10 @@ fun DeviceFrame(
     showTextDiagnostics: Boolean,
     reduceMotion: Boolean,
     darkTheme: Boolean,
+    materialYouEnabled: Boolean,
+    materialYouSeedArgb: Long,
+    materialYouStyle: MaterialYouStyle,
+    materialYouContrast: Float,
     animationPlaying: Boolean,
     animationDurationMultiplier: Float,
     animationRefreshRateHz: Int,
@@ -80,7 +86,15 @@ fun DeviceFrame(
     val outerWidth = viewportWidth + framePadding * 2
     val outerHeight = viewportHeight + framePadding * 2
 
-    AppTheme(darkTheme = darkTheme) {
+    val previewColorScheme = if (materialYouEnabled) {
+        materialYouColorScheme(
+            seed = Color(materialYouSeedArgb.toULong()),
+            darkTheme = darkTheme,
+            style = materialYouStyle,
+            contrastLevel = materialYouContrast,
+        )
+    } else null
+    AppTheme(darkTheme = darkTheme, colorScheme = previewColorScheme) {
       Box(
             modifier = modifier
                 .requiredWidth(outerWidth)

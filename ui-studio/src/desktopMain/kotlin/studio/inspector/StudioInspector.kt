@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.devices.DeviceRegistry
 import studio.devices.DeviceSetRegistry
-import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 import studio.shared.environment.DeviceOrientation
 import studio.shared.environment.LifecycleState
 import studio.shared.environment.PermissionState
@@ -64,9 +64,11 @@ import studio.accessibility.AccessibilityAuditor
 import studio.accessibility.AccessibilityFilter
 import studio.accessibility.AccessibilityFontScalePresets
 import studio.accessibility.AccessibilitySeverity
+import studio.shared.ui.theme.MaterialYouStyle
 
 @Composable
 fun StudioInspector(
+    registry: StudioRegistry,
     state: StudioState,
     onCollapse: () -> Unit,
     onDockChanged: (InspectorDock) -> Unit,
@@ -91,6 +93,10 @@ fun StudioInspector(
     onFontScaleChanged: (Float) -> Unit,
     onLocaleChanged: (String) -> Unit,
     onDarkThemeChanged: (Boolean) -> Unit,
+    onMaterialYouEnabledChanged: (Boolean) -> Unit,
+    onMaterialYouSeedChanged: (Long) -> Unit,
+    onMaterialYouStyleChanged: (MaterialYouStyle) -> Unit,
+    onMaterialYouContrastChanged: (Float) -> Unit,
     onAccessibilityFilterChanged: (AccessibilityFilter) -> Unit,
     onShowTouchTargetsChanged: (Boolean) -> Unit,
     onShowTextDiagnosticsChanged: (Boolean) -> Unit,
@@ -242,6 +248,49 @@ fun StudioInspector(
             style = MaterialTheme.typography.labelLarge,
         )
         SettingSwitch("Dark theme", state.darkTheme, onDarkThemeChanged)
+        SettingSwitch("Material You preview", state.materialYouEnabled, onMaterialYouEnabledChanged)
+        if (state.materialYouEnabled) {
+            Text("Seed color", style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                MaterialYouSeedPresets.forEach { preset ->
+                    OutlinedButton(
+                        onClick = { onMaterialYouSeedChanged(preset.argb) },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    ) {
+                        Box(Modifier.width(16.dp).height(16.dp).background(Color(preset.argb.toULong()), RoundedCornerShape(8.dp)))
+                        Text(preset.name, modifier = Modifier.padding(start = 4.dp), fontSize = 10.sp)
+                    }
+                }
+            }
+            var materialStyleMenuExpanded by remember { mutableStateOf(false) }
+            OutlinedButton(onClick = { materialStyleMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Palette · ${state.materialYouStyle.name}")
+            }
+            DropdownMenu(
+                expanded = materialStyleMenuExpanded,
+                onDismissRequest = { materialStyleMenuExpanded = false },
+            ) {
+                MaterialYouStyle.entries.forEach { style ->
+                    DropdownMenuItem(
+                        text = { Text(style.name) },
+                        onClick = {
+                            onMaterialYouStyleChanged(style)
+                            materialStyleMenuExpanded = false
+                        },
+                    )
+                }
+            }
+            Text("Contrast ${"%.2f".format(state.materialYouContrast)}", style = MaterialTheme.typography.labelMedium)
+            Slider(
+                value = state.materialYouContrast,
+                onValueChange = onMaterialYouContrastChanged,
+                valueRange = -1f..1f,
+            )
+        }
         Text("Font scale ${state.fontScale}")
         Slider(
             value = state.fontScale,
@@ -521,7 +570,7 @@ fun StudioInspector(
         )
 
         // Animation Scenarios selector & playback progress
-        val screenDef = StudioPreviewRegistry.findById(state.selectedScreenId)
+        val screenDef = registry.findById(state.selectedScreenId)
         val scenarios = screenDef?.animationScenarios ?: emptyList()
 
         if (scenarios.isNotEmpty()) {
@@ -633,6 +682,7 @@ fun StudioInspector(
             style = MaterialTheme.typography.labelLarge,
         )
         PreviewStateSelector(
+            registry = registry,
             screenId = state.selectedScreenId,
             selectedPreviewStateId = state.selectedPreviewStateId,
             onPreviewStateSelected = onPreviewStateSelected,
@@ -738,6 +788,15 @@ fun StudioInspector(
         profileController.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
+
+private data class MaterialYouSeedPreset(val name: String, val argb: Long)
+
+private val MaterialYouSeedPresets = listOf(
+    MaterialYouSeedPreset("Purple", 0xFF6750A4L),
+    MaterialYouSeedPreset("Blue", 0xFF0061A4L),
+    MaterialYouSeedPreset("Green", 0xFF386A20L),
+    MaterialYouSeedPreset("Coral", 0xFF984061L),
+)
 
 @Composable
 private fun ScreenshotComparisonPreview(result: ScreenshotResult, view: ComparisonView) {
@@ -863,12 +922,13 @@ private fun KeyboardBehaviorSelector(
 
 @Composable
 private fun PreviewStateSelector(
+    registry: StudioRegistry,
     screenId: String,
     selectedPreviewStateId: String,
     onPreviewStateSelected: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val screen = StudioPreviewRegistry.findById(screenId) ?: StudioPreviewRegistry.previews.first()
+    val screen = registry.findById(screenId) ?: registry.defaultPreview
     val selected = screen.resolvePreviewState(selectedPreviewStateId)
 
     OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {

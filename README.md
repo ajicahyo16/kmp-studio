@@ -1,5 +1,8 @@
 # KMP UI Studio Starter
 
+[![CI](https://github.com/ajicahyo16/kmp-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ajicahyo16/kmp-studio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Starter Compose Multiplatform lengkap untuk Android, iOS, dan UI Studio Desktop.
 
 ## Struktur
@@ -55,3 +58,27 @@ Pilih scheme `iosApp`, pilih simulator, lalu Run. Xcode otomatis membangun frame
 ```
 
 Minimum platform saat ini: Android 7.0/API 24 dan iOS 17.2.
+
+## Memakai Studio di existing project
+
+Studio menerima registry milik project dan menyediakan typed registration API:
+
+```kotlin
+studioScreen(
+    id = "profile",
+    name = "Profile",
+    states = ProfilePreviewData.states,
+) { state ->
+    ProfileScreen(state = state, onAction = ::emitEvent)
+}
+```
+
+Lihat [panduan integrasi existing project](docs/EXISTING_PROJECT_INTEGRATION.md) untuk konfigurasi Gradle, preview data, registry, dan launcher.
+
+## Material You Theme Lab
+
+Aktifkan `Material You preview` dari Inspector untuk menguji seed color, palette style, contrast, serta light/dark mode. Generator tonal berada di shared code sehingga hasil preview deterministik pada Desktop, Android, dan iOS. Ini tidak membaca wallpaper Android secara otomatis; warna wallpaper asli tetap membutuhkan Android runtime atau seed yang diekspor dari perangkat.
+
+## License
+
+Project ini tersedia dengan [MIT License](LICENSE).

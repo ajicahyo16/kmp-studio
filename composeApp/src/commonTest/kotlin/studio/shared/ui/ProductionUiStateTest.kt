@@ -16,6 +16,8 @@ import studio.shared.environment.calculateWindowWidthClass
 import studio.shared.ui.theme.AppDarkColorScheme
 import studio.shared.ui.theme.AppLightColorScheme
 import androidx.compose.ui.graphics.Color
+import studio.shared.ui.theme.MaterialYouStyle
+import studio.shared.ui.theme.materialYouColorScheme
 
 class ProductionUiStateTest {
     @Test
@@ -56,5 +58,24 @@ class ProductionUiStateTest {
         assertEquals(Color(0xFFFFFBFE), AppLightColorScheme.background)
         assertEquals(Color(0xFFC5C0FF), AppDarkColorScheme.primary)
         assertEquals(Color(0xFF1C1B1F), AppDarkColorScheme.background)
+    }
+
+    @Test
+    fun `material you schemes are deterministic across themes and styles`() {
+        val light = materialYouColorScheme(Color(0xFF6750A4), darkTheme = false)
+        val dark = materialYouColorScheme(Color(0xFF6750A4), darkTheme = true)
+        val vibrant = materialYouColorScheme(
+            Color(0xFF6750A4),
+            darkTheme = false,
+            style = MaterialYouStyle.Vibrant,
+            contrastLevel = 0.5f,
+        )
+
+        val repeated = materialYouColorScheme(Color(0xFF6750A4), darkTheme = false)
+        assertEquals(light.primary, repeated.primary)
+        assertEquals(light.background, repeated.background)
+        assertEquals(light.surface, repeated.surface)
+        assertFalse(light.primary == dark.primary)
+        assertFalse(light.primary == vibrant.primary)
     }
 }

@@ -58,4 +58,43 @@ class StudioComponentRegistryTest {
         val ids = StudioPreviewRegistry.previews.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
     }
+
+    @Test
+    fun `typed screen can drive an injected registry`() {
+        val screen = studioScreen(
+            id = "external-profile",
+            name = "External Profile",
+            states = listOf(
+                studioState("default", "Default", "Darlin"),
+                studioState("empty", "Empty", ""),
+            ),
+        ) { _ -> }
+        val registry = StudioRegistry(listOf(screen))
+        val holder = StudioStateHolder(
+            initialState = studio.state.StudioState(
+                selectedScreenId = screen.id,
+                selectedPreviewStateId = screen.defaultPreviewState.id,
+            ),
+            registry = registry,
+        )
+
+        holder.selectPreviewState("empty")
+
+        assertEquals("empty", holder.state.selectedPreviewStateId)
+        assertEquals(screen, registry.findById("external-profile"))
+    }
+
+    @Test
+    fun `typed screen rejects duplicate state ids`() {
+        assertFailsWith<IllegalArgumentException> {
+            studioScreen(
+                id = "duplicate-states",
+                name = "Duplicate states",
+                states = listOf(
+                    studioState("default", "One", 1),
+                    studioState("default", "Two", 2),
+                ),
+            ) { _ -> }
+        }
+    }
 }

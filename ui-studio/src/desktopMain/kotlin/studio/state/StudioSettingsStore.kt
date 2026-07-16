@@ -3,11 +3,13 @@ package studio.state
 import java.util.prefs.Preferences
 import studio.devices.DeviceRegistry
 import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 import studio.shared.environment.DeviceOrientation
 import studio.shared.environment.LifecycleState
 import studio.shared.environment.PermissionState
 import studio.shared.environment.NetworkStatus
 import studio.accessibility.AccessibilityFilter
+import studio.shared.ui.theme.MaterialYouStyle
 
 interface StudioSettingsStore {
     fun load(): StudioState
@@ -16,13 +18,14 @@ interface StudioSettingsStore {
 
 class PreferencesStudioSettingsStore(
     private val preferences: Preferences = Preferences.userRoot().node("studio/kmp-ui-studio"),
+    private val registry: StudioRegistry = StudioPreviewRegistry.default,
 ) : StudioSettingsStore {
     override fun load(): StudioState = runCatching {
         val defaults = StudioState()
         val previewId = preferences.get("previewId", defaults.selectedScreenId)
-            .takeIf { StudioPreviewRegistry.findById(it) != null }
-            ?: defaults.selectedScreenId
-        val preview = StudioPreviewRegistry.findById(previewId)!!
+            .takeIf { registry.findById(it) != null }
+            ?: registry.defaultPreview.id
+        val preview = registry.findById(previewId)!!
         val previewStateId = preferences.get("previewStateId", defaults.selectedPreviewStateId)
             .takeIf { id -> preview.previewStates.any { it.id == id } }
             ?: preview.defaultPreviewState.id
@@ -59,6 +62,13 @@ class PreferencesStudioSettingsStore(
             fontScale = preferences.getFloat("fontScale", defaults.fontScale).coerceIn(0.75f, 2f),
             locale = preferences.get("locale", defaults.locale).ifBlank { defaults.locale },
             darkTheme = preferences.getBoolean("darkTheme", defaults.darkTheme),
+            materialYouEnabled = preferences.getBoolean("materialYouEnabled", defaults.materialYouEnabled),
+            materialYouSeedArgb = preferences.getLong("materialYouSeedArgb", defaults.materialYouSeedArgb),
+            materialYouStyle = enumValue(
+                preferences.get("materialYouStyle", defaults.materialYouStyle.name),
+                defaults.materialYouStyle,
+            ),
+            materialYouContrast = preferences.getFloat("materialYouContrast", defaults.materialYouContrast).coerceIn(-1f, 1f),
             accessibilityFilter = enumValue(
                 preferences.get("accessibilityFilter", defaults.accessibilityFilter.name),
                 defaults.accessibilityFilter,
@@ -86,7 +96,12 @@ class PreferencesStudioSettingsStore(
                 defaults.inspectorDock,
             ),
         )
-    }.getOrElse { StudioState() }
+    }.getOrElse {
+        StudioState(
+            selectedScreenId = registry.defaultPreview.id,
+            selectedPreviewStateId = registry.defaultPreview.defaultPreviewState.id,
+        )
+    }
 
     override fun save(state: StudioState) {
         runCatching {
@@ -109,6 +124,10 @@ class PreferencesStudioSettingsStore(
             preferences.putFloat("fontScale", state.fontScale)
             preferences.put("locale", state.locale)
             preferences.putBoolean("darkTheme", state.darkTheme)
+            preferences.putBoolean("materialYouEnabled", state.materialYouEnabled)
+            preferences.putLong("materialYouSeedArgb", state.materialYouSeedArgb)
+            preferences.put("materialYouStyle", state.materialYouStyle.name)
+            preferences.putFloat("materialYouContrast", state.materialYouContrast)
             preferences.put("accessibilityFilter", state.accessibilityFilter.name)
             preferences.putBoolean("showTouchTargets", state.showTouchTargets)
             preferences.putBoolean("showTextDiagnostics", state.showTextDiagnostics)

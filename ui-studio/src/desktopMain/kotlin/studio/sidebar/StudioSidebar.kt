@@ -20,10 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import studio.registry.StudioPreviewRegistry
+import studio.registry.StudioRegistry
 
 @Composable
 fun StudioSidebar(
+    registry: StudioRegistry,
     selectedScreenId: String,
     searchRequestKey: Int,
     onScreenSelected: (String) -> Unit,
@@ -34,7 +35,7 @@ fun StudioSidebar(
     LaunchedEffect(searchRequestKey) {
         if (searchRequestKey > 0) searchFocusRequester.requestFocus()
     }
-    val groups = StudioPreviewRegistry.grouped(query)
+    val groups = registry.grouped(query)
 
     Column(
         modifier = modifier
