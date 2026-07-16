@@ -8,14 +8,23 @@ Starter Compose Multiplatform lengkap untuk Android, iOS, dan UI Studio Desktop.
 ## Struktur
 
 ```text
-composeApp/   shared UI dan business code
-androidApp/  launcher Android
-iosApp/      launcher SwiftUI/Xcode
-ui-studio-core/ reusable Desktop engine tanpa dependency ke aplikasi
-ui-studio-app/  launcher, registry, preview data, dan adapter milik project
+composeApp/       shared UI dan business code production
+androidApp/      launcher Android
+iosApp/          launcher SwiftUI/Xcode
+ui-studio-core/  reusable Desktop engine tanpa dependency ke aplikasi
+ui-studio-app/   launcher, registry, preview data, dan adapter milik project
 ```
 
 Kode aplikasi sehari-hari diletakkan di `composeApp/src/commonMain`. Launcher platform sengaja tipis dan hanya menghubungkan shared `App()` ke lifecycle native.
+
+Dependency Studio dibuat satu arah:
+
+```text
+ui-studio-app ──→ ui-studio-core
+       └────────→ composeApp
+
+composeApp tidak bergantung pada module Studio.
+```
 
 ## Menjalankan
 
@@ -47,7 +56,7 @@ Pilih scheme `iosApp`, pilih simulator, lalu Run. Xcode otomatis membangun frame
 2. Ganti `PRODUCT_BUNDLE_IDENTIFIER` dan Development Team pada project Xcode.
 3. Ganti isi awal `composeApp/src/commonMain/kotlin/studio/shared/App.kt`.
 4. Tambahkan screen, component, domain, dan data layer di `composeApp/src/commonMain`.
-5. Daftarkan screen/component ke registry `ui-studio` untuk preview.
+5. Daftarkan screen/component ke registry di `ui-studio-app` untuk preview.
 6. Gunakan `androidMain` atau `iosMain` hanya untuk implementasi yang benar-benar platform-specific.
 
 ## Verifikasi
@@ -62,7 +71,7 @@ Minimum platform saat ini: Android 7.0/API 24 dan iOS 17.2.
 
 ## Memakai Studio di existing project
 
-Studio menerima registry milik project dan menyediakan typed registration API:
+Salin `ui-studio-core` dan `ui-studio-app`, masukkan keduanya ke `settings.gradle.kts`, lalu arahkan dependency launcher ke shared UI module milik project. Studio menerima registry milik project dan menyediakan typed registration API:
 
 ```kotlin
 studioScreen(
@@ -74,11 +83,13 @@ studioScreen(
 }
 ```
 
+`ui-studio-core` berisi engine reusable dan tidak boleh bergantung pada UI aplikasi. Registrasi screen, preview data, serta adapter theme/environment ditempatkan di `ui-studio-app`. `ProjectPreviewHost` menjadi jembatan antara environment Studio dan `CompositionLocal` milik aplikasi.
+
 Lihat [panduan integrasi existing project](docs/EXISTING_PROJECT_INTEGRATION.md) untuk konfigurasi Gradle, preview data, registry, dan launcher.
 
 ## Material You Theme Lab
 
-Aktifkan `Material You preview` dari Inspector untuk menguji seed color, palette style, contrast, serta light/dark mode. Generator tonal berada di shared code sehingga hasil preview deterministik pada Desktop, Android, dan iOS. Ini tidak membaca wallpaper Android secara otomatis; warna wallpaper asli tetap membutuhkan Android runtime atau seed yang diekspor dari perangkat.
+Aktifkan `Material You preview` dari Inspector untuk menguji seed color, palette style, contrast, serta light/dark mode. Generator tonal Studio berada di `ui-studio-core`, sedangkan `ProjectPreviewHost` meneruskan color scheme hasil preview ke theme aplikasi. Studio tidak membaca wallpaper Android secara otomatis; warna wallpaper asli tetap membutuhkan Android runtime atau seed yang diekspor dari perangkat.
 
 ## License
 
