@@ -33,4 +33,4 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Verify template
-        run: ./run_gradle.sh :composeApp:jvmTest :ui-studio:desktopTest :ui-studio:compileKotlinDesktop :androidApp:assembleDebug
+        run: ./run_gradle.sh :composeApp:jvmTest :ui-studio-core:desktopTest :ui-studio-app:desktopTest :ui-studio-app:compileKotlinDesktop :androidApp:assembleDebug

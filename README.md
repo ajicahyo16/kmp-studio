@@ -11,7 +11,8 @@ Starter Compose Multiplatform lengkap untuk Android, iOS, dan UI Studio Desktop.
 composeApp/   shared UI dan business code
 androidApp/  launcher Android
 iosApp/      launcher SwiftUI/Xcode
-ui-studio/   preview, device simulation, screenshot, dan accessibility tools
+ui-studio-core/ reusable Desktop engine tanpa dependency ke aplikasi
+ui-studio-app/  launcher, registry, preview data, dan adapter milik project
 ```
 
 Kode aplikasi sehari-hari diletakkan di `composeApp/src/commonMain`. Launcher platform sengaja tipis dan hanya menghubungkan shared `App()` ke lifecycle native.
@@ -21,7 +22,7 @@ Kode aplikasi sehari-hari diletakkan di `composeApp/src/commonMain`. Launcher pl
 UI Studio:
 
 ```bash
-./run_gradle.sh :ui-studio:run
+./run_gradle.sh :ui-studio-app:run
 ```
 
 Android:
@@ -52,7 +53,7 @@ Pilih scheme `iosApp`, pilih simulator, lalu Run. Xcode otomatis membangun frame
 ## Verifikasi
 
 ```bash
-./run_gradle.sh :composeApp:jvmTest :ui-studio:desktopTest :ui-studio:compileKotlinDesktop
+./run_gradle.sh :composeApp:jvmTest :ui-studio-core:desktopTest :ui-studio-app:desktopTest
 ./run_gradle.sh :androidApp:assembleDebug
 ./run_gradle.sh :composeApp:linkDebugFrameworkIosSimulatorArm64
 ```

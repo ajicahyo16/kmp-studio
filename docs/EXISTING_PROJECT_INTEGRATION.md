@@ -1,67 +1,60 @@
 # Integrating KMP UI Studio into an existing project
 
-KMP UI Studio renders composables from the existing project's shared Compose module. The Studio engine receives a project-owned `StudioRegistry`, so screens do not need to be added to engine internals.
+UI Studio is split into a reusable Desktop engine and a project-owned launcher. Production Android/iOS code does not depend on the engine.
 
-## 1. Add the modules
+## 1. Copy and include the modules
 
-Copy `ui-studio` into the repository, include it from `settings.gradle.kts`, then point its desktop source set at the module containing the shared UI:
+Copy `ui-studio-core` and `ui-studio-app`, then add:
 
 ```kotlin
-include(":ui-studio")
+include(":ui-studio-core")
+include(":ui-studio-app")
 ```
 
+In `ui-studio-app/build.gradle.kts`, replace `:composeApp` when the shared UI module has another name:
+
 ```kotlin
-// ui-studio/build.gradle.kts
-desktopMain.dependencies {
-    implementation(project(":composeApp")) // replace with your shared UI module
-}
+implementation(project(":ui-studio-core"))
+implementation(project(":composeApp"))
 ```
 
-## 2. Define deterministic preview data
-
-Keep this data in `ui-studio`; production code remains free of preview-only fixtures.
+## 2. Create deterministic preview states
 
 ```kotlin
-object ProfilePreviewData {
-    val states = listOf(
-        studioState("default", "Default", ProfileUiState(username = "darlin")),
-        studioState("loading", "Loading", ProfileUiState(isLoading = true)),
-        studioState("error", "Error", ProfileUiState(errorMessage = "Unable to load profile")),
-    )
-}
+val states = listOf(
+    studioState("default", "Default", ProfileUiState(username = "darlin")),
+    studioState("loading", "Loading", ProfileUiState(isLoading = true)),
+)
 ```
 
-## 3. Register screens
+## 3. Register project screens
 
 ```kotlin
-val projectRegistry = StudioRegistry(
-    previews = listOf(
-        studioScreen(
-            id = "profile",
-            name = "Profile",
-            category = "Account",
-            states = ProfilePreviewData.states,
-        ) { state ->
-            ProfileScreen(
-                state = state,
-                onAction = ::emitEvent,
-            )
+val registry = StudioRegistry(
+    listOf(
+        studioScreen("profile", "Profile", states, category = "Account") { state ->
+            ProfileScreen(state = state, onAction = ::emitEvent)
         },
     ),
 )
 ```
 
-`emitEvent` is available inside the render block and sends actions to Studio's event inspector. Local interactive state may use `remember(state)` just like a normal composable.
+Use the stable imports from `studio.core.api`. IDs must be unique and every preview requires at least one state.
 
-## 4. Start Studio with the project registry
+## 4. Adapt project CompositionLocals
+
+`ProjectPreviewHost` receives `StudioPreviewEnvironment` and maps viewport, safe-area insets, animation, runtime simulation, scenario action, and color scheme into the project's own CompositionLocals. Projects without custom locals can use the default host.
+
+## 5. Launch
 
 ```kotlin
-fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "My App UI Studio") {
-        UiStudioApp(registry = projectRegistry)
-    }
-}
+UiStudioApp(registry = registry, previewHost = ProjectPreviewHost)
 ```
 
-Run `./gradlew :ui-studio:run`. Screen IDs and state IDs must be unique. Every screen requires at least one deterministic state.
+Run:
 
+```bash
+./gradlew :ui-studio-app:run
+```
+
+The example registry, preview data, and sandbox registrations live only in `ui-studio-app` and are safe to replace. `ui-studio-core` must never depend on the shared application module.

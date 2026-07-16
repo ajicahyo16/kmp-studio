@@ -25,6 +25,12 @@ Dokumen ini memecah [Project Blueprint](../../ProjectBlueprint-KMPUIStudio.md) m
 | 15 | Runtime Simulation | ⬜ Belum dimulai | [Phase 15](PHASE-15-RUNTIME-SIMULATION.md) |
 | 16 | Performance Monitor | ⬜ Belum dimulai | [Phase 16](PHASE-16-PERFORMANCE-MONITOR.md) |
 | 17 | Animation Preview DSL | ⬜ Belum dimulai | [Phase 17](PHASE-17-ANIMATION-PREVIEW-DSL.md) |
+| 18 | Core Public Contract | ✅ Selesai | [Phase 18](PHASE-18-CORE-CONTRACT.md) |
+| 19 | Extract Reusable Core | ✅ Selesai | [Phase 19](PHASE-19-CORE-EXTRACTION.md) |
+| 20 | Project Launcher | ✅ Selesai | [Phase 20](PHASE-20-PROJECT-LAUNCHER.md) |
+| 21 | Project Environment Adapter | ✅ Selesai | [Phase 21](PHASE-21-PREVIEW-HOST.md) |
+| 22 | Existing Project Onboarding | ✅ Selesai | [Phase 22](PHASE-22-ONBOARDING.md) |
+| 23 | Split Verification | ✅ Selesai | [Phase 23](PHASE-23-SPLIT-VERIFICATION.md) |
 
 ## Arti status
 
@@ -45,8 +51,8 @@ Dokumen ini memecah [Project Blueprint](../../ProjectBlueprint-KMPUIStudio.md) m
 ## Perintah dasar
 
 ```bash
-./run_gradle.sh :ui-studio:compileKotlinDesktop
-./run_gradle.sh :ui-studio:run
+./run_gradle.sh :ui-studio-core:desktopTest
+./run_gradle.sh :ui-studio-app:run
 ```
 
 ## Scope setelah MVP

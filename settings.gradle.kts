@@ -16,5 +16,6 @@ dependencyResolutionManagement {
 rootProject.name = "kmp-ui-studio"
 
 include(":composeApp")
-include(":ui-studio")
+include(":ui-studio-core")
+include(":ui-studio-app")
 include(":androidApp")
