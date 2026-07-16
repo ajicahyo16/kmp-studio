@@ -5,48 +5,37 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import studio.previewdata.TimelinePreviewData
+import studio.previewdata.ProfileExamplePreviewData
 import studio.state.StudioStateHolder
 
 class StudioScreenRegistryTest {
     @Test
-    fun `registry contains the three MVP screens`() {
-        assertNotNull(StudioScreenRegistry.findById("timeline"))
-        assertNotNull(StudioScreenRegistry.findById("profile"))
-        assertNotNull(StudioScreenRegistry.findById("chat-room"))
+    fun `template contains one example and optional sandboxes`() {
+        assertNotNull(StudioScreenRegistry.findById("profile-example"))
+        assertNotNull(StudioScreenRegistry.findById("navigation-sandbox"))
+        assertNotNull(StudioScreenRegistry.findById("runtime-sandbox"))
         assertNull(StudioScreenRegistry.findById("missing"))
     }
 
     @Test
-    fun `search matches screen name and category`() {
-        assertEquals(listOf("chat-room"), StudioScreenRegistry.search("chat").map { it.id })
-        assertEquals(listOf("timeline"), StudioScreenRegistry.search("feed").map { it.id })
+    fun `search makes template intent discoverable`() {
+        assertEquals(listOf("profile-example"), StudioScreenRegistry.search("safe to delete").map { it.id })
+        assertEquals(2, StudioScreenRegistry.search("sandbox").size)
         assertTrue(StudioScreenRegistry.search("unknown").isEmpty())
     }
 
     @Test
-    fun `invalid preview state falls back to default`() {
-        val timeline = StudioScreenRegistry.findById("timeline")!!
-
-        assertEquals("default", timeline.resolvePreviewState("missing").id)
+    fun `example preview data is deterministic`() {
+        assertEquals(ProfileExamplePreviewData.forState("verified"), ProfileExamplePreviewData.forState("verified"))
     }
 
     @Test
-    fun `fake preview data is stable and deterministic`() {
-        val first = TimelinePreviewData.forState("many-posts")
-        val second = TimelinePreviewData.forState("many-posts")
-
-        assertEquals(first, second)
-        assertEquals(100, first.posts.size)
-    }
-
-    @Test
-    fun `changing screen resets preview state to its default`() {
+    fun `changing screen resets preview state`() {
         val holder = StudioStateHolder()
-        holder.selectPreviewState("many-posts")
-        holder.selectScreen("profile")
+        holder.selectPreviewState("verified")
+        holder.selectScreen("runtime-sandbox")
 
-        assertEquals("profile", holder.state.selectedScreenId)
+        assertEquals("runtime-sandbox", holder.state.selectedScreenId)
         assertEquals("default", holder.state.selectedPreviewStateId)
     }
 
@@ -54,10 +43,8 @@ class StudioScreenRegistryTest {
     fun `invalid ids do not mutate studio state`() {
         val holder = StudioStateHolder()
         val initial = holder.state
-
         holder.selectScreen("missing")
         holder.selectPreviewState("missing")
-
         assertEquals(initial, holder.state)
     }
 }

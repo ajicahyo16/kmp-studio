@@ -65,11 +65,11 @@ Studio menerima registry milik project dan menyediakan typed registration API:
 
 ```kotlin
 studioScreen(
-    id = "profile",
-    name = "Profile",
-    states = ProfilePreviewData.states,
+    id = "profile-example",
+    name = "Profile Example",
+    states = ProfileExamplePreviewData.states,
 ) { state ->
-    ProfileScreen(state = state, onAction = ::emitEvent)
+    ProfileExampleScreen(state = state, onAction = ::emitEvent)
 }
 ```
 
@@ -82,3 +82,9 @@ Aktifkan `Material You preview` dari Inspector untuk menguji seed color, palette
 ## License
 
 Project ini tersedia dengan [MIT License](LICENSE).
+
+## Isi template yang boleh dihapus
+
+Template sengaja menyertakan satu `Profile Example` sebagai referensi lengkap untuk UI state, action, preview data, dan `studioScreen(...)`. Folder `screens/examples` aman dihapus setelah screen aplikasi pertama didaftarkan.
+
+Folder `screens/sandbox` bersifat opsional dan hanya dipakai untuk menguji navigation/back serta runtime simulation di Studio. Panduan ringkas tersedia langsung di [`screens/README.md`](composeApp/src/commonMain/kotlin/studio/shared/ui/screens/README.md).

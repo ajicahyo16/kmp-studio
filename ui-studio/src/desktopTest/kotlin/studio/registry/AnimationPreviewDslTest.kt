@@ -29,18 +29,18 @@ class AnimationPreviewDslTest {
 
     @Test
     fun testScreenRegistryAnimationScenarios() {
-        val chatRoomPreview = StudioScreenRegistry.screens.first { it.id == "chat-room" }
-        assertNotNull(chatRoomPreview)
-        assertEquals(1, chatRoomPreview.animationScenarios.size)
+        val sandbox = StudioScreenRegistry.screens.first { it.id == "navigation-sandbox" }
+        assertNotNull(sandbox)
+        assertEquals(1, sandbox.animationScenarios.size)
 
-        val scenario = chatRoomPreview.animationScenarios.first()
-        assertEquals("chat-send-message", scenario.id)
-        assertEquals("Send Message Timeline", scenario.name)
-        assertEquals("empty", scenario.initialStateId)
+        val scenario = sandbox.animationScenarios.first()
+        assertEquals("sandbox-push-pop", scenario.id)
+        assertEquals("Push & Pop Stack Flow", scenario.name)
+        assertEquals("default", scenario.initialStateId)
         assertEquals("default", scenario.expectedFinalStateId)
         assertEquals(2, scenario.steps.size)
         assertEquals(500, scenario.steps[0].delayMs)
-        assertEquals("DRAFT_HELLO", scenario.steps[0].action)
-        assertEquals("message-drafted", scenario.steps[0].checkpointName)
+        assertEquals("PUSH_DETAILS", scenario.steps[0].action)
+        assertEquals("details-pushed", scenario.steps[0].checkpointName)
     }
 }

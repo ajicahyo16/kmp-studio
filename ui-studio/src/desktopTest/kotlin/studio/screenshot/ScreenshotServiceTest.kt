@@ -10,10 +10,10 @@ import kotlin.test.assertTrue
 
 class ScreenshotServiceTest {
     private val metadata = ScreenshotMetadata(
-        previewId = "timeline",
+        previewId = "profile-example",
         deviceId = "iphone-pro",
         theme = "dark",
-        stateId = "many-posts",
+        stateId = "verified",
         mode = ScreenshotMode.Viewport,
         resolution = ScreenshotResolution.Logical,
         outputWidthPx = 4,
@@ -23,7 +23,7 @@ class ScreenshotServiceTest {
     @Test
     fun `file name is deterministic and safe`() {
         assertEquals(
-            "timeline_iphone-pro_dark_many-posts_viewport_logical.png",
+            "profile-example_iphone-pro_dark_verified_viewport_logical.png",
             metadata.fileName,
         )
     }

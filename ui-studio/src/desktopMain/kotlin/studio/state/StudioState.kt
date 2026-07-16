@@ -16,7 +16,7 @@ import studio.accessibility.AccessibilityFilter
 import studio.shared.ui.theme.MaterialYouStyle
 
 data class StudioState(
-    val selectedScreenId: String = "timeline",
+    val selectedScreenId: String = "profile-example",
     val selectedPreviewStateId: String = "default",
     val selectedDeviceId: String = DeviceRegistry.devices.first().id,
     val selectedDeviceIds: Set<String> = setOf(DeviceRegistry.devices.first().id),

@@ -1,4 +1,4 @@
-package studio.shared.ui.screens.navigation
+package studio.shared.ui.screens.sandbox.navigation
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween

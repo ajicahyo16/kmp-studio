@@ -1,4 +1,4 @@
-package studio.shared.ui.screens.runtime
+package studio.shared.ui.screens.sandbox.runtime
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn

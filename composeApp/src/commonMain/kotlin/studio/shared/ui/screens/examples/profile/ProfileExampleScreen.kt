@@ -1,4 +1,4 @@
-package studio.shared.ui.screens.profile
+package studio.shared.ui.screens.examples.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import studio.shared.environment.LocalAppInsets
 
-data class ProfileUiState(
+data class ProfileExampleUiState(
     val username: String,
     val displayName: String,
     val bio: String,
@@ -28,16 +28,16 @@ data class ProfileUiState(
     val posts: List<String> = emptyList(),
 )
 
-sealed interface ProfileAction {
-    data object FollowClicked : ProfileAction
-    data object MessageClicked : ProfileAction
-    data class PostClicked(val postId: String) : ProfileAction
+sealed interface ProfileExampleAction {
+    data object FollowClicked : ProfileExampleAction
+    data object MessageClicked : ProfileExampleAction
+    data class PostClicked(val postId: String) : ProfileExampleAction
 }
 
 @Composable
-fun ProfileScreen(
-    state: ProfileUiState,
-    onAction: (ProfileAction) -> Unit,
+fun ProfileExampleScreen(
+    state: ProfileExampleUiState,
+    onAction: (ProfileExampleAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = LocalAppInsets.current
@@ -73,10 +73,10 @@ fun ProfileScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onAction(ProfileAction.FollowClicked) }) {
+                Button(onClick = { onAction(ProfileExampleAction.FollowClicked) }) {
                     Text(if (state.isFollowing) "Following" else "Follow")
                 }
-                Button(onClick = { onAction(ProfileAction.MessageClicked) }) { Text("Message") }
+                Button(onClick = { onAction(ProfileExampleAction.MessageClicked) }) { Text("Message") }
             }
         }
         item {
@@ -87,7 +87,7 @@ fun ProfileScreen(
         } else {
             items(state.posts) { postId ->
                 Button(
-                    onClick = { onAction(ProfileAction.PostClicked(postId)) },
+                    onClick = { onAction(ProfileExampleAction.PostClicked(postId)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Post $postId")

@@ -10,7 +10,7 @@ import studio.state.StudioStateHolder
 class StudioComponentRegistryTest {
     @Test
     fun `combined registry contains screens and components`() {
-        assertNotNull(StudioPreviewRegistry.findById("timeline"))
+        assertNotNull(StudioPreviewRegistry.findById("profile-example"))
         assertNotNull(StudioPreviewRegistry.findById("component-post-card"))
         assertNotNull(StudioPreviewRegistry.findById("component-avatar"))
         assertNotNull(StudioPreviewRegistry.findById("component-button"))
@@ -45,7 +45,7 @@ class StudioComponentRegistryTest {
     @Test
     fun `selecting component resets to component default state`() {
         val holder = StudioStateHolder()
-        holder.selectPreviewState("many-posts")
+        holder.selectPreviewState("verified")
 
         holder.selectScreen("component-post-card")
 
