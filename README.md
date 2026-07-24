@@ -5,6 +5,27 @@
 
 Starter Compose Multiplatform lengkap untuk Android, iOS, dan UI Studio Desktop.
 
+Fitur inspection, diagnostics, state matrix, AI context, dan MCP Phase 7 didokumentasikan di [docs/PHASE7_AI_FEATURES.md](docs/PHASE7_AI_FEATURES.md).
+
+## 🚀 Quick Start
+
+**Menjalankan UI Studio:**
+```bash
+./run_gradle.sh :ui-studio-app:run
+```
+
+📖 **[Panduan Lengkap →](docs/QUICKSTART.md)**
+
+## ✨ Recent Updates
+
+- **Phase 1 Complete** (2026-07-17): Element Identification & Semantic UI Snapshot
+  - `Modifier.studioTag()` untuk identifikasi elemen stabil
+  - Semantic snapshot export ke JSON untuk AI agents
+  - [Detail lengkap →](docs/PHASE1_SUMMARY.md)
+
+- **Material You Fix** (2026-07-17): Color space crash resolved
+  - [Fix details →](docs/MATERIAL_YOU_FIX.md)
+
 ## Struktur
 
 ```text

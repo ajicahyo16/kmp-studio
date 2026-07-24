@@ -75,6 +75,9 @@ fun NavigationSandboxScreen(
             when (scenarioAction.action) {
                 "PUSH_DETAILS" -> push("Details (${stack.size})")
                 "POP" -> pop()
+                else -> if (scenarioAction.action.startsWith("BACK_PROGRESS:")) {
+                    predictiveBackProgress = scenarioAction.action.substringAfter(':').toFloatOrNull()?.coerceIn(0f, 1f) ?: 0f
+                }
             }
         }
     }

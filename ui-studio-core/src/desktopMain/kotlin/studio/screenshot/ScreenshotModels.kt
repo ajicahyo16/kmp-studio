@@ -27,20 +27,39 @@ data class ScreenshotMetadata(
     val outputWidthPx: Int,
     val outputHeightPx: Int,
 ) {
+    private fun safe(value: String): String = value.replace(Regex("[^a-zA-Z0-9-]"), "-")
+
     val fileName: String
-        get() = listOf(previewId, deviceId, theme.lowercase(), stateId, mode.name.lowercase())
-            .plus(resolution.name.lowercase())
-            .joinToString("_") { it.replace(Regex("[^a-zA-Z0-9-]"), "-") } + ".png"
+        get() = listOf(deviceId, theme.lowercase(), stateId).joinToString("-") { safe(it) } + ".png"
+
+    val relativePath: String
+        get() = "${safe(previewId)}/$fileName"
 }
+
+data class LayoutShift(
+    val horizontalPx: Int,
+    val verticalPx: Int,
+    val confidence: Float,
+    val alignedDifferencePercent: Float,
+)
 
 data class ScreenshotComparison(
     val changedPixels: Int,
     val totalPixels: Int,
     val sizeMatches: Boolean,
+    val changedBounds: PixelBounds? = null,
+    val layoutShift: LayoutShift? = null,
 ) {
     val differencePercent: Float
         get() = if (totalPixels == 0) 0f else changedPixels * 100f / totalPixels
 }
+
+data class PixelBounds(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+)
 
 data class ScreenshotResult(
     val currentPath: String,

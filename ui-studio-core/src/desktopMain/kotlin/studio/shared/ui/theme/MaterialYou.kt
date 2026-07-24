@@ -18,6 +18,9 @@ enum class MaterialYouStyle {
     Fidelity,
 }
 
+/** Converts the persisted 0xAARRGGBB value without treating it as Compose's packed color format. */
+fun colorFromArgb(argb: Long): Color = Color(argb.toInt())
+
 /** Deterministic Material You-style palette for previews on every KMP target. */
 fun materialYouColorScheme(
     seed: Color,
@@ -129,7 +132,14 @@ private fun Hsl.toColor(): Color {
         else -> Triple(chroma, 0f, x)
     }
     val m = l - chroma / 2f
-    return Color(r + m, g + m, b + m)
+    // Explicitly use sRGB color space to avoid index out of bounds errors
+    return Color(
+        red = (r + m).coerceIn(0f, 1f),
+        green = (g + m).coerceIn(0f, 1f),
+        blue = (b + m).coerceIn(0f, 1f),
+        alpha = 1f,
+        colorSpace = androidx.compose.ui.graphics.colorspace.ColorSpaces.Srgb
+    )
 }
 
 private fun normalizeHue(value: Float): Float = ((value % 360f) + 360f) % 360f

@@ -21,16 +21,16 @@ class ScreenshotService(
 ) {
     fun saveCurrent(image: ImageBitmap, metadata: ScreenshotMetadata): ScreenshotResult {
         val outputImage = resize(image, metadata.outputWidthPx, metadata.outputHeightPx)
-        val currentPath = root.resolve("current").resolve(metadata.fileName)
+        val currentPath = root.resolve("current").resolve(metadata.relativePath)
         Files.createDirectories(currentPath.parent)
         Files.write(currentPath, outputImage.encodePng())
 
-        val baselinePath = root.resolve("baseline").resolve(metadata.fileName)
+        val baselinePath = root.resolve("baseline").resolve(metadata.relativePath)
         val baselineImage = baselinePath.takeIf(Files::exists)
             ?.let { Files.readAllBytes(it).decodeToImageBitmap() }
         val comparison = baselineImage?.let { compare(outputImage, it) }
         val differencePath = baselineImage?.let { baseline ->
-            root.resolve("difference").resolve(metadata.fileName).also { path ->
+            root.resolve("difference").resolve(metadata.relativePath).also { path ->
                 writeDifferenceImage(outputImage, baseline, path)
             }
         }
@@ -49,9 +49,9 @@ class ScreenshotService(
     }
 
     fun approveBaseline(metadata: ScreenshotMetadata): ScreenshotResult {
-        val currentPath = root.resolve("current").resolve(metadata.fileName)
+        val currentPath = root.resolve("current").resolve(metadata.relativePath)
         require(Files.exists(currentPath)) { "Capture a screenshot before approving a baseline" }
-        val baselinePath = root.resolve("baseline").resolve(metadata.fileName)
+        val baselinePath = root.resolve("baseline").resolve(metadata.relativePath)
         Files.createDirectories(baselinePath.parent)
         Files.copy(currentPath, baselinePath, StandardCopyOption.REPLACE_EXISTING)
         return ScreenshotResult(
@@ -74,12 +74,71 @@ class ScreenshotService(
         val currentPixels = current.toPixelMap()
         val baselinePixels = baseline.toPixelMap()
         var changed = 0
+        var left = current.width
+        var top = current.height
+        var right = -1
+        var bottom = -1
         for (y in 0 until current.height) {
             for (x in 0 until current.width) {
-                if (currentPixels[x, y] != baselinePixels[x, y]) changed++
+                if (currentPixels[x, y] != baselinePixels[x, y]) {
+                    changed++
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
             }
         }
-        return ScreenshotComparison(changed, current.width * current.height, true)
+        val total = current.width * current.height
+        return ScreenshotComparison(
+            changedPixels = changed,
+            totalPixels = total,
+            sizeMatches = true,
+            changedBounds = if (changed == 0) null else PixelBounds(left, top, right, bottom),
+            layoutShift = detectLayoutShift(current, baseline, changed.toFloat() / total),
+        )
+    }
+
+    private fun detectLayoutShift(current: ImageBitmap, baseline: ImageBitmap, rawDifference: Float): LayoutShift? {
+        if (rawDifference == 0f) return null
+        val currentPixels = current.toPixelMap()
+        val baselinePixels = baseline.toPixelMap()
+        val sampleStep = if (current.width * current.height > 500_000) 3 else 1
+        var bestDx = 0
+        var bestDy = 0
+        var bestMismatch = Int.MAX_VALUE
+        var bestSamples = 1
+        for (dy in -8..8) for (dx in -8..8) {
+            if (dx == 0 && dy == 0) continue
+            var mismatch = 0
+            var samples = 0
+            var y = maxOf(0, -dy)
+            while (y < minOf(current.height, baseline.height - dy)) {
+                var x = maxOf(0, -dx)
+                while (x < minOf(current.width, baseline.width - dx)) {
+                    if (currentPixels[x, y] != baselinePixels[x + dx, y + dy]) mismatch++
+                    samples++
+                    x += sampleStep
+                }
+                y += sampleStep
+            }
+            if (samples > 0 && mismatch.toFloat() / samples < bestMismatch.toFloat() / bestSamples) {
+                bestMismatch = mismatch
+                bestSamples = samples
+                bestDx = dx
+                bestDy = dy
+            }
+        }
+        val alignedDifference = bestMismatch.toFloat() / bestSamples
+        val improvement = (rawDifference - alignedDifference).coerceAtLeast(0f)
+        val confidence = if (rawDifference == 0f) 0f else (improvement / rawDifference).coerceIn(0f, 1f)
+        if (confidence < 0.15f) return null
+        return LayoutShift(
+            horizontalPx = -bestDx,
+            verticalPx = -bestDy,
+            confidence = confidence,
+            alignedDifferencePercent = alignedDifference * 100f,
+        )
     }
 
     private fun ImageBitmap.encodePng(): ByteArray =
@@ -89,7 +148,7 @@ class ScreenshotService(
             ?: error("Skia could not encode PNG")
 
     private fun writeDifferenceImage(current: ImageBitmap, baseline: ImageBitmap, path: Path) {
-        val output = BufferedImage(current.width, current.height, BufferedImage.TYPE_INT_ARGB)
+        val output = BufferedImage(maxOf(current.width, baseline.width), maxOf(current.height, baseline.height), BufferedImage.TYPE_INT_ARGB)
         if (current.width == baseline.width && current.height == baseline.height) {
             val currentPixels = current.toPixelMap()
             val baselinePixels = baseline.toPixelMap()
@@ -101,6 +160,14 @@ class ScreenshotService(
                         if (currentPixels[x, y] == baselinePixels[x, y]) 0x14000000 else 0xFFFF1744.toInt(),
                     )
                 }
+            }
+        } else {
+            val graphics = output.createGraphics()
+            try {
+                graphics.color = java.awt.Color(0xFF, 0x17, 0x44, 0xCC)
+                graphics.fillRect(0, 0, output.width, output.height)
+            } finally {
+                graphics.dispose()
             }
         }
         Files.createDirectories(path.parent)

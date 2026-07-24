@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.decodeToImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import studio.devices.DeviceRegistry
@@ -60,12 +62,15 @@ import studio.screenshot.ScreenshotResolution
 import java.nio.file.Files
 import java.nio.file.Path
 import studio.devices.CalibratedProfileController
-import studio.accessibility.AccessibilityAuditInput
-import studio.accessibility.AccessibilityAuditor
 import studio.accessibility.AccessibilityFilter
 import studio.accessibility.AccessibilityFontScalePresets
-import studio.accessibility.AccessibilitySeverity
 import studio.core.theme.MaterialYouStyle
+import studio.core.theme.colorFromArgb
+import studio.error.StudioErrorChannel
+import studio.context.ContextFormat
+import studio.matrix.MatrixCellDefinition
+import studio.matrix.MatrixCellStatus
+import studio.matrix.StateMatrixController
 
 @Composable
 fun StudioInspector(
@@ -119,6 +124,16 @@ fun StudioInspector(
     onSelectScenario: (String?) -> Unit,
     events: List<StudioLoggedEvent>,
     onClearEvents: () -> Unit,
+    errorChannel: StudioErrorChannel,
+    snapshotController: studio.semantic.SnapshotController,
+    onInspectionEnabledChanged: (Boolean) -> Unit,
+    contextContent: (ContextFormat, String?) -> String,
+    onCopyAiContext: (ContextFormat, String?) -> Unit,
+    onExportAiContext: (ContextFormat, String?) -> Unit,
+    matrixController: StateMatrixController,
+    onStartMatrix: () -> Unit,
+    onApplyMatrixCell: (MatrixCellDefinition) -> Unit,
+    onExportMatrix: () -> Unit,
     screenshotController: ScreenshotController,
     profileController: CalibratedProfileController,
     modifier: Modifier = Modifier,
@@ -262,7 +277,7 @@ fun StudioInspector(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                     ) {
-                        Box(Modifier.width(16.dp).height(16.dp).background(Color(preset.argb.toULong()), RoundedCornerShape(8.dp)))
+                        Box(Modifier.width(16.dp).height(16.dp).background(colorFromArgb(preset.argb), RoundedCornerShape(8.dp)))
                         Text(preset.name, modifier = Modifier.padding(start = 4.dp), fontSize = 10.sp)
                     }
                 }
@@ -307,6 +322,84 @@ fun StudioInspector(
         )
 
         Text(
+            "AI inspection",
+            modifier = Modifier.padding(top = 12.dp),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        SettingSwitch("Inspect element", snapshotController.inspection.inspectionEnabled, onInspectionEnabledChanged)
+        snapshotController.inspection.selected?.let { element ->
+            Text("Selected · ${element.studioTag ?: element.id}", style = MaterialTheme.typography.labelMedium)
+            Text("${element.role} · ${element.bounds.width.toInt()} × ${element.bounds.height.toInt()} px", style = MaterialTheme.typography.bodySmall)
+            Text("Label · ${element.label ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
+            Text("Source · ${element.source?.file ?: "Unavailable"}", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = snapshotController::clearElementSelection) { Text("Clear selection") }
+        } ?: Text("Select through HTTP/MCP or inspection overlay.", style = MaterialTheme.typography.bodySmall)
+        snapshotController.latestDesignChecks?.let { checks ->
+            Text("Design checks · ${checks.violations.size} finding(s)", style = MaterialTheme.typography.labelMedium)
+            checks.violations.take(5).forEach { violation ->
+                Text("${violation.severity} · ${violation.message}", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        var contextFormat by remember { mutableStateOf(ContextFormat.Markdown) }
+        var contextPreviewVisible by remember { mutableStateOf(false) }
+        var contextTemplate by remember { mutableStateOf("") }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ContextFormat.entries.forEach { format ->
+                OutlinedButton(
+                    onClick = { contextFormat = format },
+                    enabled = contextFormat != format,
+                ) { Text(format.name) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = { onCopyAiContext(contextFormat, contextTemplate.takeIf(String::isNotBlank)) }) { Text("Copy context") }
+            OutlinedButton(onClick = { contextPreviewVisible = !contextPreviewVisible }) { Text("Preview") }
+            OutlinedButton(onClick = { onExportAiContext(contextFormat, contextTemplate.takeIf(String::isNotBlank)) }) { Text("Export") }
+        }
+        OutlinedTextField(
+            value = contextTemplate,
+            onValueChange = { contextTemplate = it },
+            label = { Text("Optional template") },
+            placeholder = { Text("{screen} {selected} {diagnostics}") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (contextPreviewVisible) {
+            Surface(tonalElevation = 2.dp, shape = RoundedCornerShape(8.dp)) {
+                Text(
+                    contextContent(contextFormat, contextTemplate.takeIf(String::isNotBlank)).take(2_000),
+                    modifier = Modifier.padding(8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+
+        Text("State matrix", modifier = Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge)
+        Text(
+            if (matrixController.running) "Running ${matrixController.completedCells}/${matrixController.totalCells}"
+            else "${matrixController.completedCells}/${matrixController.totalCells} cells",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = onStartMatrix, enabled = !matrixController.running) { Text("Run matrix") }
+            OutlinedButton(onClick = matrixController::cancel, enabled = matrixController.running) { Text("Cancel") }
+            OutlinedButton(onClick = onExportMatrix, enabled = matrixController.result != null) { Text("Export") }
+        }
+        matrixController.failure?.let { Text("Matrix error: $it", color = MaterialTheme.colorScheme.error) }
+        matrixController.result?.cells?.take(32)?.forEach { cell ->
+            val marker = when (cell.status) {
+                MatrixCellStatus.Ok -> "✓"
+                MatrixCellStatus.Warning -> "⚠"
+                else -> "✕"
+            }
+            OutlinedButton(
+                onClick = { onApplyMatrixCell(cell.definition) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("$marker ${cell.definition.state} · ${cell.definition.device} · ${cell.definition.theme} · ${cell.definition.fontScale}×")
+            }
+        }
+
+        Text(
             "Accessibility",
             modifier = Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -332,30 +425,10 @@ fun StudioInspector(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(filter.label) }
         }
-        val accessibilityIssues = AccessibilityAuditor.audit(
-            AccessibilityAuditInput(
-                screenName = state.selectedScreenId,
-                viewportWidthDp = configuration.widthDp.toInt(),
-                viewportHeightDp = configuration.heightDp.toInt(),
-                fontScale = state.fontScale,
-                touchTargetsVisible = state.showTouchTargets,
-                textDiagnosticsVisible = state.showTextDiagnostics,
-                reduceMotion = state.reduceMotion,
-                filter = state.accessibilityFilter,
-            ),
-        )
-        Text("Audit · ${accessibilityIssues.size} findings", style = MaterialTheme.typography.labelMedium)
-        accessibilityIssues.forEach { issue ->
-            val color = when (issue.severity) {
-                AccessibilitySeverity.Error -> MaterialTheme.colorScheme.error
-                AccessibilitySeverity.Warning -> MaterialTheme.colorScheme.tertiary
-                AccessibilitySeverity.Info -> MaterialTheme.colorScheme.primary
-            }
-            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                Text("${issue.severity.name.uppercase()} · ${issue.component}", color = color, style = MaterialTheme.typography.labelSmall)
-                Text(issue.problem, style = MaterialTheme.typography.bodySmall)
-                Text("Fix: ${issue.recommendation}", style = MaterialTheme.typography.labelSmall)
-            }
+        val canonicalChecks = snapshotController.latestDesignChecks
+        Text("Canonical audit · ${canonicalChecks?.violations?.size ?: 0} findings", style = MaterialTheme.typography.labelMedium)
+        canonicalChecks?.rules?.filterNot { it.evaluated }?.forEach { rule ->
+            Text("NOT EVALUATED · ${rule.ruleId}: ${rule.reason}", style = MaterialTheme.typography.bodySmall)
         }
 
         Text(
@@ -705,6 +778,35 @@ fun StudioInspector(
             }
         }
 
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Runtime errors · ${errorChannel.history.size}", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedButton(onClick = { errorChannel.export() }, enabled = errorChannel.history.isNotEmpty()) { Text("Export") }
+                OutlinedButton(onClick = errorChannel::clear, enabled = errorChannel.history.isNotEmpty()) { Text("Clear") }
+            }
+        }
+        if (errorChannel.history.isEmpty()) {
+            Text("No runtime errors", style = MaterialTheme.typography.bodySmall)
+        } else {
+            errorChannel.history.take(10).forEach { error ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Column(Modifier.padding(8.dp)) {
+                        Text("${error.type} · ${error.exception}", style = MaterialTheme.typography.labelMedium)
+                        Text(error.message, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        error.source?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+            }
+        }
+
         Text(
             "Screenshot",
             modifier = Modifier.padding(top = 12.dp),
@@ -745,6 +847,19 @@ fun StudioInspector(
         }
         screenshotController.result?.let { result ->
             Text(result.message, style = MaterialTheme.typography.bodySmall)
+            result.comparison?.changedBounds?.let { bounds ->
+                Text(
+                    "Changed bounds · (${bounds.left}, ${bounds.top})–(${bounds.right}, ${bounds.bottom})",
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+            result.comparison?.layoutShift?.let { shift ->
+                Text(
+                    "Layout shift · x=${shift.horizontalPx}px, y=${shift.verticalPx}px · confidence ${"%.0f".format(shift.confidence * 100)}%",
+                    color = MaterialTheme.colorScheme.tertiary,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
             Text(result.currentPath, style = MaterialTheme.typography.labelSmall)
             ScreenshotComparisonPreview(result, screenshotController.comparisonView)
         }

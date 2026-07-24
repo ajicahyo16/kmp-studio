@@ -49,6 +49,7 @@ import studio.state.KeyboardBehavior
 import studio.screenshot.ScreenshotController
 import studio.screenshot.ScreenshotMetadata
 import studio.screenshot.ScreenshotResolution
+import studio.error.StudioErrorChannel
 import studio.accessibility.AccessibilityFilter
 import studio.core.api.StudioPreviewHost
 import studio.core.theme.MaterialYouStyle
@@ -97,6 +98,8 @@ fun StudioCanvas(
     scenarioStepIndex: Int = -1,
     onEvent: (String, String) -> Unit,
     screenshotController: ScreenshotController,
+    snapshotController: studio.semantic.SnapshotController,
+    errorChannel: StudioErrorChannel,
     onCanvasZoomChanged: (Float) -> Unit,
     onCanvasPan: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -149,6 +152,21 @@ fun StudioCanvas(
             runCatching { screenshotController.save(captureLayer.toImageBitmap(), screenshotMetadata) }
                 .onSuccess(screenshotController::captureSucceeded)
                 .onFailure(screenshotController::captureFailed)
+        }
+    }
+    
+    // Snapshot capture integration
+    // Note: Full integration requires access to SemanticsOwner from the preview composition.
+    // For Phase 1, we have the infrastructure in place. The capture can be triggered via
+    // snapshotController.requestCapture() and will be fully connected in testing phase.
+    LaunchedEffect(snapshotController.captureRequest) {
+        if (snapshotController.captureRequest > 0) {
+            snapshotController.captureCurrent(
+                screenId = selectedScreenId,
+                stateId = selectedPreviewStateId,
+                deviceId = selectedDeviceId,
+                theme = if (darkTheme) "dark" else "light",
+            )
         }
     }
 
@@ -265,10 +283,13 @@ fun StudioCanvas(
                                 animationRefreshRateHz = animationRefreshRateHz,
                                 animationRestartKey = animationRestartKey,
                                 runtimeEnvironment = runtimeEnvironment,
+                                snapshotController = snapshotController,
+                                errorChannel = errorChannel,
                                 previewInstanceKey = previewInstanceKey,
                                 onEvent = onEvent,
                                 captureMode = if (device.id == primaryDevice.id) screenshotController.mode else null,
                                 captureModifier = if (device.id == primaryDevice.id) captureModifier else Modifier,
+                                inspectionActive = device.id == primaryDevice.id,
                             )
                         }
                     }
@@ -327,10 +348,13 @@ fun StudioCanvas(
                         animationRefreshRateHz = animationRefreshRateHz,
                         animationRestartKey = animationRestartKey,
                         runtimeEnvironment = runtimeEnvironment,
+                        snapshotController = snapshotController,
+                        errorChannel = errorChannel,
                         previewInstanceKey = previewInstanceKey,
                         onEvent = onEvent,
                         captureMode = screenshotController.mode,
                         captureModifier = captureModifier,
+                        inspectionActive = true,
                     )
                 }
             }
@@ -376,10 +400,13 @@ private fun DevicePreview(
     animationRefreshRateHz: Int,
     animationRestartKey: Int,
     runtimeEnvironment: RuntimeEnvironment,
+    snapshotController: studio.semantic.SnapshotController,
+    errorChannel: StudioErrorChannel,
     previewInstanceKey: Int,
     onEvent: (String, String) -> Unit,
     captureMode: studio.screenshot.ScreenshotMode?,
     captureModifier: Modifier,
+    inspectionActive: Boolean,
 ) {
     val configuration = device.configuration(orientation)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -421,16 +448,40 @@ private fun DevicePreview(
             animationRefreshRateHz = animationRefreshRateHz,
             animationRestartKey = animationRestartKey,
             runtimeEnvironment = runtimeEnvironment,
+            snapshotController = snapshotController,
             captureMode = captureMode,
             captureModifier = captureModifier,
+            inspectionActive = inspectionActive,
             modifier = Modifier.graphicsLayer {
                 scaleX = scale
                 scaleY = scale
                 transformOrigin = TransformOrigin(0f, 0f)
             },
         ) {
-            key(previewInstanceKey) {
-                screen.content(previewStateId) { action -> onEvent(screen.name, action) }
+            // Error boundary untuk isolasi crash
+            val errorState = rememberPreviewErrorState()
+            
+            PreviewErrorBoundary(
+                screenName = screen.name,
+                stateId = previewStateId,
+                errorState = errorState,
+                onError = { error ->
+                    errorChannel.publish(error)
+                    // Log error untuk debugging
+                    println("Preview crashed: ${error.screenName} / ${error.stateId}")
+                    println(error.message)
+                },
+                errorContent = { error, onRetry, onDismiss ->
+                    PreviewErrorUI(
+                        error = error,
+                        onRetry = onRetry,
+                        onDismiss = onDismiss,
+                    )
+                }
+            ) {
+                key(previewInstanceKey) {
+                    screen.content(previewStateId) { action -> onEvent(screen.name, action) }
+                }
             }
           }
         }

@@ -1,0 +1,49 @@
+#!/bin/zsh
+set -euo pipefail
+
+base_url="${STUDIO_URL:-http://127.0.0.1:57321}"
+command_name="${1:-}"
+shift || true
+
+case "$command_name" in
+  select-screen) args=$(jq -nc --arg id "${1:?screen id required}" '{id:$id}') ;;
+  select-state) args=$(jq -nc --arg id "${1:?state id required}" '{id:$id}') ;;
+  set-device) args=$(jq -nc --arg device "${1:?device id required}" '{device:$device}') ;;
+  set-theme) args=$(jq -nc --arg theme "${1:?theme required}" '{theme:$theme}') ;;
+  enter-text) args=$(jq -nc --arg tag "${1:?tag required}" --arg text "${2:?text required}" '{tag:$tag,text:$text}') ;;
+  tap) args=$(jq -nc --arg tag "${1:?tag required}" '{tag:$tag}') ;;
+  back) args=$(jq -nc --argjson progress "${1:-1}" '{progress:$progress}') ;;
+  screenshot) args=$(jq -nc --arg output "${1:-}" '{output:$output}') ;;
+  compare) args=$(jq -nc --arg output "${1:-}" '{output:$output}') ;;
+  approve-baseline) args='{}' ;;
+  start-recording) args=$(jq -nc --arg id "${1:?scenario id required}" --arg name "${2:-${1}}" '{id:$id,name:$name}') ;;
+  stop-recording|list-scenarios) args='{}' ;;
+  get-errors|clear-errors) args='{}' ;;
+  export-errors) args=$(jq -nc --arg output "${1:-}" '{output:$output}') ;;
+  report-error) args=$(jq -nc --arg message "${1:?error message required}" --arg type "${2:-RuntimeError}" '{message:$message,type:$type}') ;;
+  run-scenario) args=$(jq -nc --arg id "${1:?scenario id required}" '{id:$id}') ;;
+  get-snapshot|get-inspection-snapshot|get-selected-element|run-design-checks) args='{}' ;;
+  select-element) args=$(jq -nc --arg id "${1:?element ID required}" '{id:$id}') ;;
+  clear-element-selection) args='{}' ;;
+  get-ai-context) args=$(jq -nc --arg format "${1:-json}" --arg template "${2:-}" '{format:$format} + (if $template == "" then {} else {template:$template} end)') ;;
+  export-ai-context) args=$(jq -nc --arg output "${1:?output path required}" --arg format "${2:-json}" --arg template "${3:-}" '{output:$output,format:$format} + (if $template == "" then {} else {template:$template} end)') ;;
+  start-matrix-run) args=$(jq -nc --argjson states "${1:?states JSON array required}" --argjson devices "${2:?devices JSON array required}" --argjson themes "${3:?themes JSON array required}" --argjson fontScales "${4:?font scales JSON array required}" '{states:$states,devices:$devices,themes:$themes,fontScales:$fontScales}') ;;
+  get-matrix-run|cancel-matrix-run) args='{}' ;;
+  apply-matrix-cell) args=$(jq -nc --arg state "${1:?state required}" --arg device "${2:?device required}" --arg theme "${3:?theme required}" --argjson fontScale "${4:?font scale required}" '{state:$state,device:$device,theme:$theme,fontScale:$fontScale}') ;;
+  export-matrix) args=$(jq -nc --arg output "${1:?output path required}" '{output:$output}') ;;
+  get-events) curl -sS "$base_url/events"; print; exit ;;
+  inspection) curl -sS "$base_url/inspection"; print; exit ;;
+  violations) curl -sS "$base_url/violations"; print; exit ;;
+  context) curl -sS "$base_url/context"; print; exit ;;
+  matrix) curl -sS "$base_url/matrix"; print; exit ;;
+  state) curl -sS "$base_url/state"; print; exit ;;
+  catalog) curl -sS "$base_url/catalog"; print; exit ;;
+  *)
+    print -u2 "Usage: studio {select-screen|select-state|set-device|set-theme|enter-text|tap|back|screenshot|approve-baseline|compare|get-snapshot|select-element|clear-element-selection|get-selected-element|get-inspection-snapshot|run-design-checks|get-ai-context|export-ai-context|start-matrix-run|get-matrix-run|cancel-matrix-run|apply-matrix-cell|export-matrix|inspection|violations|context|matrix|get-events|get-errors|clear-errors|export-errors|report-error|state|catalog|start-recording|stop-recording|list-scenarios|run-scenario} ..."
+    exit 2
+    ;;
+esac
+
+payload=$(jq -nc --arg command "$command_name" --argjson args "$args" '{command:$command,args:$args}')
+curl -sS -X POST "$base_url/command" -H 'Content-Type: application/json' -d "$payload"
+print

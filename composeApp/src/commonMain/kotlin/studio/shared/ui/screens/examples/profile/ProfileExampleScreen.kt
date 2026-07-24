@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import studio.shared.environment.LocalAppInsets
+import studio.shared.ui.studioTag
 
 data class ProfileExampleUiState(
     val username: String,
@@ -43,12 +44,14 @@ fun ProfileExampleScreen(
     val insets = LocalAppInsets.current
     if (state.isLoading) {
         Column(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier
+                .fillMaxSize()
+                .studioTag("profile.loading"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            CircularProgressIndicator()
-            Text("Loading profile…", modifier = Modifier.padding(12.dp))
+            CircularProgressIndicator(modifier = Modifier.studioTag("profile.loading.spinner"))
+            Text("Loading profile…", modifier = Modifier.padding(12.dp).studioTag("profile.loading.text"))
         }
         return
     }
@@ -67,28 +70,59 @@ fun ProfileExampleScreen(
             Text(
                 text = state.displayName + if (state.isVerified) " ✓" else "",
                 style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.studioTag("profile.displayName")
             )
-            Text("@${state.username}", style = MaterialTheme.typography.bodyMedium)
-            Text(state.bio, modifier = Modifier.padding(top = 8.dp))
+            Text(
+                "@${state.username}",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.studioTag("profile.username")
+            )
+            Text(
+                state.bio,
+                modifier = Modifier.padding(top = 8.dp).studioTag("profile.bio")
+            )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onAction(ProfileExampleAction.FollowClicked) }) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.studioTag("profile.actions")
+            ) {
+                Button(
+                    onClick = { onAction(ProfileExampleAction.FollowClicked) },
+                    modifier = Modifier.studioTag("profile.followButton")
+                ) {
                     Text(if (state.isFollowing) "Following" else "Follow")
                 }
-                Button(onClick = { onAction(ProfileExampleAction.MessageClicked) }) { Text("Message") }
+                Button(
+                    onClick = { onAction(ProfileExampleAction.MessageClicked) },
+                    modifier = Modifier.studioTag("profile.messageButton")
+                ) {
+                    Text("Message")
+                }
             }
         }
         item {
-            Text("Posts · ${state.posts.size}", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Posts · ${state.posts.size}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.studioTag("profile.postsHeader")
+            )
         }
         if (state.posts.isEmpty()) {
-            item { Text("No posts yet", style = MaterialTheme.typography.bodyMedium) }
+            item {
+                Text(
+                    "No posts yet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.studioTag("profile.noPosts")
+                )
+            }
         } else {
             items(state.posts) { postId ->
                 Button(
                     onClick = { onAction(ProfileExampleAction.PostClicked(postId)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .studioTag("profile.post.$postId"),
                 ) {
                     Text("Post $postId")
                 }

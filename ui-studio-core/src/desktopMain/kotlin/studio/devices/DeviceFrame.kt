@@ -3,6 +3,10 @@ package studio.devices
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,12 +21,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import studio.core.environment.AppInsets
@@ -42,11 +56,14 @@ import studio.accessibility.AccessibilityOverlay
 import studio.accessibility.accessibilityFilter
 import studio.core.theme.AppTheme
 import studio.core.theme.MaterialYouStyle
+import studio.core.theme.colorFromArgb
 import studio.core.theme.materialYouColorScheme
 import studio.core.api.StudioPreviewEnvironment
 import studio.core.api.StudioPreviewHost
+import studio.semantic.SnapshotController
 
 @Composable
+@OptIn(ExperimentalComposeUiApi::class)
 fun DeviceFrame(
     previewHost: StudioPreviewHost,
     device: DeviceModel,
@@ -74,8 +91,10 @@ fun DeviceFrame(
     animationRefreshRateHz: Int,
     animationRestartKey: Int,
     runtimeEnvironment: RuntimeEnvironment,
+    snapshotController: SnapshotController,
     captureMode: ScreenshotMode? = null,
     captureModifier: Modifier = Modifier,
+    inspectionActive: Boolean = true,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -87,12 +106,14 @@ fun DeviceFrame(
     val screenRadius = device.screenCornerRadiusDp.dp
     val framePadding = if (showFrame) 8.dp else 0.dp
     val keyboardHeight = keyboardHeightDp.dp
+    val baseDensity = LocalDensity.current.density
+    if (inspectionActive) SideEffect { snapshotController.configureDiagnostics(baseDensity, safeArea, fontScale) }
     val outerWidth = viewportWidth + framePadding * 2
     val outerHeight = viewportHeight + framePadding * 2
 
     val previewColorScheme = if (materialYouEnabled) {
         materialYouColorScheme(
-            seed = Color(materialYouSeedArgb.toULong()),
+            seed = colorFromArgb(materialYouSeedArgb),
             darkTheme = darkTheme,
             style = materialYouStyle,
             contrastLevel = materialYouContrast,
@@ -162,17 +183,50 @@ fun DeviceFrame(
                             Modifier.fillMaxSize().offset(y = -(keyboardHeight / 2))
                         else -> Modifier.fillMaxSize()
                     }
-                    previewHost(
-                        StudioPreviewEnvironment(
-                            windowInfo = windowInfo,
-                            insets = appInsets,
-                            animation = animationEnvironment,
-                            runtime = runtimeEnvironment,
-                            scenarioAction = runtimeEnvironment.scenarioAction,
-                            colorScheme = MaterialTheme.colorScheme,
-                        ),
-                    ) {
-                        Box(contentModifier) { content() }
+                    var inspectionCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                    val inspectionModifier = if (inspectionActive && snapshotController.inspection.inspectionEnabled) {
+                        Modifier.onPointerEvent(PointerEventType.Move) { event ->
+                            val offset = event.changes.firstOrNull()?.position ?: return@onPointerEvent
+                            val window = inspectionCoordinates?.localToWindow(offset) ?: offset
+                            snapshotController.hoverElementAt(window.x, window.y)
+                        }.onPointerEvent(PointerEventType.Exit) {
+                            snapshotController.inspection.clearHover()
+                        }.pointerInput(snapshotController.latestSnapshot?.timestamp) {
+                            detectTapGestures { offset ->
+                                val window = inspectionCoordinates?.localToWindow(offset) ?: offset
+                                snapshotController.selectElementAt(window.x, window.y)
+                            }
+                        }
+                    } else Modifier
+                    Box(contentModifier.then(inspectionModifier).onGloballyPositioned { coordinates ->
+                        inspectionCoordinates = coordinates
+                        snapshotController.attachFromCoordinates(coordinates)
+                        if (inspectionActive) snapshotController.updateDiagnosticViewport(studio.semantic.BoundsInfo.from(coordinates.boundsInWindow()))
+                    }) {
+                        previewHost(
+                            StudioPreviewEnvironment(
+                                windowInfo = windowInfo,
+                                insets = appInsets,
+                                animation = animationEnvironment,
+                                runtime = runtimeEnvironment,
+                                scenarioAction = runtimeEnvironment.scenarioAction,
+                                colorScheme = MaterialTheme.colorScheme,
+                            ),
+                        ) { content() }
+                        if (inspectionActive) (snapshotController.inspection.hovered ?: snapshotController.inspection.selected)?.let { selected ->
+                            val density = LocalDensity.current
+                            val origin = inspectionCoordinates?.positionInWindow() ?: androidx.compose.ui.geometry.Offset.Zero
+                            Box(
+                                Modifier
+                                    .offset(
+                                        x = with(density) { (selected.bounds.left - origin.x).toDp() },
+                                        y = with(density) { (selected.bounds.top - origin.y).toDp() },
+                                    )
+                                    .width(with(density) { selected.bounds.width.toDp() })
+                                    .height(with(density) { selected.bounds.height.toDp() })
+                                    .border(2.dp, Color(0xFF00A8FF)),
+                            )
+                        }
                     }
                 }
 

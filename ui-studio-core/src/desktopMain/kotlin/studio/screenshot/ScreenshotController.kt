@@ -21,6 +21,8 @@ class ScreenshotController(
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var completionCounter by mutableIntStateOf(0)
+        private set
     internal var metadata: ScreenshotMetadata? = null
 
     fun selectMode(value: ScreenshotMode) { mode = value }
@@ -31,10 +33,12 @@ class ScreenshotController(
     fun captureSucceeded(value: ScreenshotResult) {
         result = value
         error = null
+        completionCounter++
     }
 
     fun captureFailed(throwable: Throwable) {
         error = throwable.message ?: "Screenshot capture failed"
+        completionCounter++
     }
 
     fun approveBaseline() {

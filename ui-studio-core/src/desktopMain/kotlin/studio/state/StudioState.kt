@@ -51,6 +51,7 @@ data class StudioState(
     val accessibilityFilter: AccessibilityFilter = AccessibilityFilter.None,
     val showTouchTargets: Boolean = false,
     val showTextDiagnostics: Boolean = false,
+    val inspectionEnabled: Boolean = false,
     val reduceMotion: Boolean = false,
     val animationPlaying: Boolean = true,
     val animationDurationMultiplier: Float = 1.0f,
@@ -106,6 +107,11 @@ class StudioStateHolder(
             onStateChanged(value)
         }
 
+    /** Restores an exact previously captured Studio state after a temporary batch run. */
+    fun restore(snapshot: StudioState) {
+        state = snapshot
+    }
+
     fun selectScreen(screenId: String) {
         val screen = registry.findById(screenId) ?: return
         state = state.copy(
@@ -150,6 +156,10 @@ class StudioStateHolder(
 
     fun setShowTextDiagnostics(enabled: Boolean) {
         state = state.copy(showTextDiagnostics = enabled)
+    }
+
+    fun setInspectionEnabled(enabled: Boolean) {
+        state = state.copy(inspectionEnabled = enabled)
     }
 
     fun setReduceMotion(enabled: Boolean) {

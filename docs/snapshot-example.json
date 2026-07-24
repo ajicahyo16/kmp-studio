@@ -1,0 +1,131 @@
+{
+  "timestamp": 1721209495000,
+  "screenId": "profile-example",
+  "stateId": "default",
+  "deviceId": "pixel_5",
+  "theme": "light",
+  "root": {
+    "id": "container_0_0",
+    "studioTag": null,
+    "role": "Container",
+    "label": null,
+    "bounds": {
+      "left": 0.0,
+      "top": 0.0,
+      "right": 360.0,
+      "bottom": 800.0,
+      "width": 360.0,
+      "height": 800.0
+    },
+    "isEnabled": true,
+    "isClickable": false,
+    "isFocusable": false,
+    "isVisible": true,
+    "textContent": null,
+    "contentDescription": null,
+    "testTag": null,
+    "children": [
+      {
+        "id": "text_1_0_profile.displayName",
+        "studioTag": "profile.displayName",
+        "role": "Text",
+        "label": "Darlin Rizki",
+        "bounds": {
+          "left": 16.0,
+          "top": 16.0,
+          "right": 344.0,
+          "bottom": 48.0,
+          "width": 328.0,
+          "height": 32.0
+        },
+        "isEnabled": true,
+        "isClickable": false,
+        "isFocusable": false,
+        "isVisible": true,
+        "textContent": "Darlin Rizki",
+        "contentDescription": null,
+        "testTag": "studio:profile.displayName",
+        "children": [],
+        "properties": {}
+      },
+      {
+        "id": "text_1_1_profile.username",
+        "studioTag": "profile.username",
+        "role": "Text",
+        "label": "@darlin",
+        "bounds": {
+          "left": 16.0,
+          "top": 52.0,
+          "right": 344.0,
+          "bottom": 72.0,
+          "width": 328.0,
+          "height": 20.0
+        },
+        "isEnabled": true,
+        "isClickable": false,
+        "isFocusable": false,
+        "isVisible": true,
+        "textContent": "@darlin",
+        "contentDescription": null,
+        "testTag": "studio:profile.username",
+        "children": [],
+        "properties": {}
+      },
+      {
+        "id": "button_1_2_profile.followButton",
+        "studioTag": "profile.followButton",
+        "role": "Button",
+        "label": "Follow",
+        "bounds": {
+          "left": 16.0,
+          "top": 100.0,
+          "right": 116.0,
+          "bottom": 150.0,
+          "width": 100.0,
+          "height": 50.0
+        },
+        "isEnabled": true,
+        "isClickable": true,
+        "isFocusable": true,
+        "isVisible": true,
+        "textContent": "Follow",
+        "contentDescription": null,
+        "testTag": "studio:profile.followButton",
+        "children": [
+          {
+            "id": "text_2_0",
+            "studioTag": null,
+            "role": "Text",
+            "label": "Follow",
+            "bounds": {
+              "left": 40.0,
+              "top": 120.0,
+              "right": 92.0,
+              "bottom": 130.0,
+              "width": 52.0,
+              "height": 10.0
+            },
+            "isEnabled": true,
+            "isClickable": false,
+            "isFocusable": false,
+            "isVisible": true,
+            "textContent": "Follow",
+            "contentDescription": null,
+            "testTag": null,
+            "children": [],
+            "properties": {}
+          }
+        ],
+        "properties": {}
+      }
+    ],
+    "properties": {}
+  },
+  "metadata": {
+    "captureTimeMs": 45,
+    "totalElements": 5,
+    "taggedElements": 3,
+    "interactiveElements": 1,
+    "accessibilityIssues": 0
+  }
+}
