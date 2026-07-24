@@ -11,3 +11,12 @@ DerivedData/
 **/screenshots/current/
 **/screenshots/difference/
 device-profiles/
+
+# Lacify local runtime state and application secrets
+.lacify/
+.env
+.env.*
+!.env.example
+
+# Machine-specific Codex MCP configuration
+.codex/config.toml
