@@ -14,15 +14,71 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import studio.shared.domain.model.AvatarSpec
+import studio.shared.domain.model.Post
+import studio.shared.domain.model.User
 import studio.shared.environment.LocalAppInsets
 import studio.shared.ui.components.AppButton
+import studio.shared.ui.components.DicebearAvatarView
 import studio.shared.ui.components.PostCard
 import studio.shared.ui.components.PostCardAction
 import studio.shared.ui.components.PostCardState
 import studio.shared.ui.components.UserAvatar
+import studio.shared.ui.components.UserProfileCardAction
+import studio.shared.ui.components.UserProfileCardSpec
 
 object StudioComponentRegistry {
+    private val sampleUser = User(
+        id = "user_anon_123",
+        anonId = "user_anon_123",
+        username = "CyberWanderer",
+        avatarSpec = AvatarSpec(character = "vntenzjo", backgroundHex = "#6366F1"),
+        points = 650,
+        charm = 120
+    )
+
+    private val sampleAnonymousPost = Post(
+        id = "post-1",
+        author = sampleUser,
+        content = "Halo dari Anonymous Chat! Aplikasi ini sepenuhnya anonim & aman. Foto profil berasal dari Dicebear avatar.",
+        likesCount = 42,
+        commentsCount = 8,
+        repostsCount = 3,
+        createdAtFormatted = "2 mins ago"
+    )
+
     val components = listOf(
+        studioComponent("component-user-profile-card") {
+            name = "User Profile Card Spec"
+            category = "Anonymous Social"
+            state("default", "Default")
+            state("liked", "Liked by Me")
+            state("prophet-rank", "Prophet Rank Badge")
+            render { stateId, onEvent ->
+                val post = when (stateId) {
+                    "liked" -> sampleAnonymousPost.copy(isLikedByMe = true, likesCount = 43)
+                    "prophet-rank" -> sampleAnonymousPost.copy(
+                        author = sampleUser.copy(points = 15000, username = "SeerMaster")
+                    )
+                    else -> sampleAnonymousPost
+                }
+                var state by remember(stateId) { mutableStateOf(post) }
+                ComponentStage {
+                    UserProfileCardSpec(
+                        post = state,
+                        onAction = { action ->
+                            onEvent(action.toString())
+                            if (action is UserProfileCardAction.LikeClicked) {
+                                state = state.copy(
+                                    isLikedByMe = !state.isLikedByMe,
+                                    likesCount = state.likesCount + if (state.isLikedByMe) -1 else 1
+                                )
+                            }
+                        }
+                    )
+                }
+            }
+        },
         studioComponent("component-post-card") {
             name = "Post Card"
             category = "Content"

@@ -11,6 +11,9 @@ dependencies {
     implementation(compose.runtime)
     implementation(compose.ui)
     implementation(compose.foundation)
+    implementation("androidx.credentials:credentials:1.7.0-alpha02")
+    implementation("androidx.credentials:credentials-play-services-auth:1.7.0-alpha02")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.0")
 }
 
 android {
@@ -27,5 +30,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildTypes {
+        getByName("release") {
+            // Installable release variant for device testing only.
+            // Production distribution must replace this with a private release keystore.
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }

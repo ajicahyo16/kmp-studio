@@ -36,10 +36,14 @@ class ProductionUiStateTest {
 
     @Test
     fun `production color schemes are explicit and stable`() {
-        assertEquals(Color(0xFF4F46E5), AppLightColorScheme.primary)
-        assertEquals(Color(0xFFFFFBFE), AppLightColorScheme.background)
-        assertEquals(Color(0xFFC5C0FF), AppDarkColorScheme.primary)
-        assertEquals(Color(0xFF1C1B1F), AppDarkColorScheme.background)
+        assertEquals(Color(0xFF6366F1), AppLightColorScheme.primary)
+        assertEquals(Color(0xFFF8FAFC), AppLightColorScheme.background)
+        assertEquals(Color(0xFFEEF1F4), AppLightColorScheme.surface)
+        assertEquals(Color(0xFFEEF1F4), AppLightColorScheme.surfaceContainerLow)
+        assertEquals(Color(0xFF818CF8), AppDarkColorScheme.primary)
+        assertEquals(Color(0xFF0F0F1A), AppDarkColorScheme.background)
+        assertEquals(Color(0xFF1A1A2E), AppDarkColorScheme.surface)
+        assertEquals(Color(0xFF1A1A2E), AppDarkColorScheme.surfaceContainerLow)
     }
 
 }
