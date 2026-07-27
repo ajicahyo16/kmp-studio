@@ -401,53 +401,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const cursorCommentId =
       nonEmptyString(url.searchParams.get("cursorCommentId"), 128) ||
       firstPageCursorId
-    let rows: Array<{
-      commentId: string
-      parentCommentId: string | null
-      authorUserId: string
-      content: string
-      createdAt: number
-      likesCount: number
-      likedByViewer: boolean
-    }>
-    try {
-      rows = (await social.listComments({
-        postId,
-        viewerUserId: authenticated.session.userId,
-        snapshotAt,
-        cursorCreatedAt,
-        cursorCommentId
-      })).data
-    } catch (failure) {
-      // Compatibility bridge while an already-approved runtime revision is
-      // still rolling out. GetPostDetail exists on older runtimes.
-      console.warn("list_comments_fallback", { postId })
-      rows = (await social.getPostDetail({
-        postId,
-        viewerUserId: authenticated.session.userId
-      })).data
-        .filter((item) =>
-          item.itemType === "comment" &&
-          item.createdAt <= snapshotAt &&
-          (
-            item.createdAt < cursorCreatedAt ||
-            (item.createdAt === cursorCreatedAt && item.itemId < cursorCommentId)
-          )
-        )
-        .sort((left, right) =>
-          right.createdAt - left.createdAt ||
-          right.itemId.localeCompare(left.itemId)
-        )
-        .map((item) => ({
-          commentId: item.itemId,
-          parentCommentId: item.parentCommentId,
-          authorUserId: item.authorUserId,
-          content: item.content,
-          createdAt: item.createdAt,
-          likesCount: item.likesCount,
-          likedByViewer: item.likedByViewer
-        }))
-    }
+    const rows = (await social.listComments({
+      postId,
+      viewerUserId: authenticated.session.userId,
+      snapshotAt,
+      cursorCreatedAt,
+      cursorCommentId
+    })).data
     const page = rows.slice(0, 20)
     const comments = await enrichAuthors(client, page)
     const last = page.at(-1)
@@ -484,42 +444,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
       Number.isSafeInteger(createdAt) && createdAt >= 0 ? createdAt : Date.now()
     const cursorCommentId =
       nonEmptyString(url.searchParams.get("cursorCommentId"), 128) || ""
-    let comments
-    try {
-      comments = (await social.listNewComments({
-        postId,
-        viewerUserId: authenticated.session.userId,
-        cursorCreatedAt,
-        cursorCommentId
-      })).data
-    } catch (failure) {
-      console.warn("list_new_comments_fallback", { postId })
-      comments = (await social.getPostDetail({
-        postId,
-        viewerUserId: authenticated.session.userId
-      })).data
-        .filter((item) =>
-          item.itemType === "comment" &&
-          (
-            item.createdAt > cursorCreatedAt ||
-            (item.createdAt === cursorCreatedAt && item.itemId > cursorCommentId)
-          )
-        )
-        .sort((left, right) =>
-          left.createdAt - right.createdAt ||
-          left.itemId.localeCompare(right.itemId)
-        )
-        .slice(0, 50)
-        .map((item) => ({
-          commentId: item.itemId,
-          parentCommentId: item.parentCommentId,
-          authorUserId: item.authorUserId,
-          content: item.content,
-          createdAt: item.createdAt,
-          likesCount: item.likesCount,
-          likedByViewer: item.likedByViewer
-        }))
-    }
+    const comments = (await social.listNewComments({
+      postId,
+      viewerUserId: authenticated.session.userId,
+      cursorCreatedAt,
+      cursorCommentId
+    })).data
     return json({
       success: true,
       comments: await enrichAuthors(client, comments)

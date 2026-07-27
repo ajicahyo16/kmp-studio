@@ -78,9 +78,9 @@ pengguna menyimpan referensi public user ID, bukan menyalin data privat Identity
   dan stable ID.
 - Comment detail mengambil snapshot 20 item, memuat halaman lama dengan cursor,
   dan melakukan incremental delta sync hanya selama detail post terbuka.
-- Proxy memprioritaskan `ListComments` dan `ListNewComments`; compatibility
-  fallback melalui `GetPostDetail` dipertahankan sementara sebagai safety net
-  selama regression test perangkat.
+- Proxy memakai `ListComments` dan `ListNewComments` secara native. Regression
+  perangkat memverifikasi initial load empat komentar dan tiga polling delta
+  tanpa fallback atau duplikasi.
 - Merge komentar selalu deduplicate berdasarkan `commentId`; komentar balasan
   yang parent-nya belum termuat tetap terlihat dan kembali terkelompok setelah
   parent masuk dari halaman berikutnya.
