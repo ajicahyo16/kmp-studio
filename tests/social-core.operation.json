@@ -1,0 +1,110 @@
+{
+  "name": "social mutations are idempotent and projections stay consistent",
+  "actor": "Social",
+  "partition": "community-test-1",
+  "steps": [
+    {
+      "operation": "CreatePost",
+      "idempotencyKey": "create-post-1",
+      "input": {
+        "postId": "post-1",
+        "authorUserId": "user-a",
+        "content": "First runtime post",
+        "originalPostId": "",
+        "quoteText": ""
+      },
+      "expectData": {
+        "postId": "post-1",
+        "authorUserId": "user-a",
+        "content": "First runtime post"
+      }
+    },
+    {
+      "operation": "SetPostLike",
+      "idempotencyKey": "like-post-1",
+      "input": {
+        "postId": "post-1",
+        "userId": "user-b",
+        "liked": 1
+      },
+      "expectData": {
+        "postId": "post-1",
+        "userId": "user-b",
+        "liked": 1
+      }
+    },
+    {
+      "operation": "SetPostLike",
+      "idempotencyKey": "like-post-1-retry",
+      "input": {
+        "postId": "post-1",
+        "userId": "user-b",
+        "liked": 1
+      },
+      "expectData": {
+        "postId": "post-1",
+        "userId": "user-b",
+        "liked": 1
+      }
+    },
+    {
+      "operation": "CreateComment",
+      "idempotencyKey": "create-comment-1",
+      "input": {
+        "commentId": "comment-1",
+        "postId": "post-1",
+        "parentCommentId": "",
+        "authorUserId": "user-b",
+        "content": "A runtime comment"
+      },
+      "expectData": {
+        "commentId": "comment-1",
+        "postId": "post-1",
+        "parentCommentId": null,
+        "authorUserId": "user-b",
+        "content": "A runtime comment"
+      }
+    },
+    {
+      "operation": "FollowUser",
+      "idempotencyKey": "follow-a-b",
+      "input": {
+        "followerUserId": "user-a",
+        "followingUserId": "user-b"
+      },
+      "expectData": {
+        "followerUserId": "user-a",
+        "followingUserId": "user-b",
+        "following": true
+      }
+    },
+    {
+      "operation": "FollowUser",
+      "idempotencyKey": "follow-a-b-retry",
+      "input": {
+        "followerUserId": "user-a",
+        "followingUserId": "user-b"
+      },
+      "expectData": {
+        "followerUserId": "user-a",
+        "followingUserId": "user-b",
+        "following": true
+      }
+    },
+    {
+      "operation": "GetPostDetail",
+      "input": {
+        "postId": "post-1",
+        "viewerUserId": "user-b"
+      }
+    },
+    {
+      "operation": "GetFollowers",
+      "input": {
+        "userId": "user-b",
+        "cursorUpdatedAt": 2147483647,
+        "cursorUserId": "~"
+      }
+    }
+  ]
+}

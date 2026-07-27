@@ -1,0 +1,23 @@
+version: lacify.dev/operation/v1
+name: SetPostLike
+kind: command
+sql: ./set-post-like.sql
+input:
+  postId:
+    type: string
+    required: true
+  userId:
+    type: string
+    required: true
+  liked:
+    type: integer
+    required: true
+result:
+  mode: optional
+  fields:
+    postId:
+      type: string
+    userId:
+      type: string
+    liked:
+      type: integer

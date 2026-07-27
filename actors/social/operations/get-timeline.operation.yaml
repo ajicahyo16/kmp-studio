@@ -1,0 +1,42 @@
+version: lacify.dev/operation/v1
+name: GetTimeline
+kind: query
+sql: ./get-timeline.sql
+input:
+  viewerUserId:
+    type: string
+    required: true
+  cursorCreatedAt:
+    type: integer
+    required: true
+  cursorPostId:
+    type: string
+    required: true
+result:
+  mode: many
+  maxRows: 30
+  fields:
+    postId:
+      type: string
+    authorUserId:
+      type: string
+    content:
+      type: string
+    originalPostId:
+      type: string
+      nullable: true
+    quoteText:
+      type: string
+      nullable: true
+    createdAt:
+      type: integer
+    likesCount:
+      type: integer
+    commentsCount:
+      type: integer
+    repostsCount:
+      type: integer
+    likedByViewer:
+      type: boolean
+    repostedByViewer:
+      type: boolean

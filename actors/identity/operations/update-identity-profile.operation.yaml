@@ -1,0 +1,35 @@
+version: lacify.dev/operation/v1
+name: UpdateIdentityProfile
+kind: command
+sql: ./update-identity-profile.sql
+input:
+  username:
+    type: string
+    required: true
+  avatarCharacter:
+    type: string
+    required: true
+  avatarFrame:
+    type: string
+    required: true
+  avatarBorder:
+    type: string
+    required: true
+  avatarBackgroundHex:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    username:
+      type: string
+    avatarCharacter:
+      type: string
+    avatarFrame:
+      type: string
+    avatarBorder:
+      type: string
+    avatarBackgroundHex:
+      type: string

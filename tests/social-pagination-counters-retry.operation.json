@@ -1,0 +1,190 @@
+{
+  "name": "social pagination boundaries counters and retries stay consistent",
+  "actor": "Social",
+  "partition": "community-consistency-test",
+  "steps": [
+    {
+      "operation": "CreatePost",
+      "idempotencyKey": "consistency-post",
+      "input": {
+        "postId": "post-consistency",
+        "authorUserId": "user-owner",
+        "content": "Counter consistency",
+        "originalPostId": "",
+        "quoteText": ""
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "authorUserId": "user-owner",
+        "content": "Counter consistency"
+      }
+    },
+    {
+      "operation": "SetPostLike",
+      "idempotencyKey": "consistency-like",
+      "input": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "liked": 1
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "liked": 1
+      }
+    },
+    {
+      "operation": "SetPostLike",
+      "idempotencyKey": "consistency-like",
+      "input": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "liked": 1
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "liked": 1
+      }
+    },
+    {
+      "operation": "CreateComment",
+      "idempotencyKey": "consistency-comment",
+      "input": {
+        "commentId": "comment-consistency",
+        "postId": "post-consistency",
+        "parentCommentId": "",
+        "authorUserId": "user-reader",
+        "content": "One comment"
+      },
+      "expectData": {
+        "commentId": "comment-consistency",
+        "postId": "post-consistency",
+        "parentCommentId": null,
+        "authorUserId": "user-reader",
+        "content": "One comment"
+      }
+    },
+    {
+      "operation": "CreateComment",
+      "idempotencyKey": "consistency-comment",
+      "input": {
+        "commentId": "comment-consistency",
+        "postId": "post-consistency",
+        "parentCommentId": "",
+        "authorUserId": "user-reader",
+        "content": "One comment"
+      },
+      "expectData": {
+        "commentId": "comment-consistency",
+        "postId": "post-consistency",
+        "parentCommentId": null,
+        "authorUserId": "user-reader",
+        "content": "One comment"
+      }
+    },
+    {
+      "operation": "Repost",
+      "idempotencyKey": "consistency-repost",
+      "input": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "reposted": 1
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "reposted": 1
+      }
+    },
+    {
+      "operation": "Repost",
+      "idempotencyKey": "consistency-repost",
+      "input": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "reposted": 1
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "userId": "user-reader",
+        "reposted": 1
+      }
+    },
+    {
+      "operation": "GetPostCounters",
+      "input": {
+        "postId": "post-consistency"
+      },
+      "expectData": {
+        "postId": "post-consistency",
+        "likesCount": 1,
+        "commentsCount": 1,
+        "repostsCount": 1
+      }
+    },
+    {
+      "operation": "ListComments",
+      "input": {
+        "postId": "post-consistency",
+        "viewerUserId": "user-reader",
+        "snapshotAt": 0,
+        "cursorCreatedAt": 9007199254740991,
+        "cursorCommentId": "~"
+      },
+      "expectData": []
+    },
+    {
+      "operation": "ListComments",
+      "input": {
+        "postId": "post-consistency",
+        "viewerUserId": "user-reader",
+        "snapshotAt": 9007199254740991,
+        "cursorCreatedAt": 9007199254740991,
+        "cursorCommentId": "~"
+      }
+    },
+    {
+      "operation": "ListNewComments",
+      "input": {
+        "postId": "post-consistency",
+        "viewerUserId": "user-reader",
+        "cursorCreatedAt": 9007199254740991,
+        "cursorCommentId": "~"
+      },
+      "expectData": []
+    },
+    {
+      "operation": "FollowUser",
+      "idempotencyKey": "pagination-follow",
+      "input": {
+        "followerUserId": "user-reader",
+        "followingUserId": "user-owner"
+      },
+      "expectData": {
+        "followerUserId": "user-reader",
+        "followingUserId": "user-owner",
+        "following": true
+      }
+    },
+    {
+      "operation": "GetFollowers",
+      "input": {
+        "userId": "user-owner",
+        "cursorUpdatedAt": 0,
+        "cursorUserId": ""
+      },
+      "expectData": []
+    },
+    {
+      "operation": "GetProfilePosts",
+      "input": {
+        "profileUserId": "user-owner",
+        "viewerUserId": "user-reader",
+        "cursorCreatedAt": 0,
+        "cursorPostId": ""
+      },
+      "expectData": []
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+version: lacify.dev/operation/v1
+name: CreatePost
+kind: command
+sql: ./create-post.sql
+input:
+  postId:
+    type: string
+    required: true
+  authorUserId:
+    type: string
+    required: true
+  content:
+    type: string
+    required: true
+  originalPostId:
+    type: string
+    required: true
+  quoteText:
+    type: string
+    required: true
+result:
+  mode: one
+  fields:
+    postId:
+      type: string
+    authorUserId:
+      type: string
+    content:
+      type: string

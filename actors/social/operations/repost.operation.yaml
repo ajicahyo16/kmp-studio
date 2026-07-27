@@ -1,0 +1,23 @@
+version: lacify.dev/operation/v1
+name: Repost
+kind: command
+sql: ./repost.sql
+input:
+  postId:
+    type: string
+    required: true
+  userId:
+    type: string
+    required: true
+  reposted:
+    type: integer
+    required: true
+result:
+  mode: optional
+  fields:
+    postId:
+      type: string
+    userId:
+      type: string
+    reposted:
+      type: integer

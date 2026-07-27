@@ -1,0 +1,74 @@
+{
+  "name": "post report and delete enforce actor authorization",
+  "actor": "Social",
+  "partition": "community-authorization-test",
+  "steps": [
+    {
+      "operation": "CreatePost",
+      "idempotencyKey": "auth-create-post",
+      "input": {
+        "postId": "post-auth-1",
+        "authorUserId": "owner-user",
+        "content": "Authorization test post",
+        "originalPostId": "",
+        "quoteText": ""
+      },
+      "expectData": {
+        "postId": "post-auth-1",
+        "authorUserId": "owner-user",
+        "content": "Authorization test post"
+      }
+    },
+    {
+      "operation": "DeletePost",
+      "idempotencyKey": "auth-delete-by-other",
+      "input": {
+        "postId": "post-auth-1",
+        "authorUserId": "other-user"
+      },
+      "expectData": null
+    },
+    {
+      "operation": "ReportPost",
+      "idempotencyKey": "auth-report-by-owner",
+      "input": {
+        "reportId": "report-owner",
+        "postId": "post-auth-1",
+        "reporterUserId": "owner-user",
+        "reason": "self report must be rejected"
+      },
+      "expectData": null
+    },
+    {
+      "operation": "ReportPost",
+      "idempotencyKey": "auth-report-by-other",
+      "input": {
+        "reportId": "report-other",
+        "postId": "post-auth-1",
+        "reporterUserId": "other-user",
+        "reason": "inappropriate"
+      },
+      "expectData": {
+        "reportId": "report-other",
+        "postId": "post-auth-1",
+        "reporterUserId": "other-user"
+      }
+    },
+    {
+      "operation": "DeletePost",
+      "idempotencyKey": "auth-delete-by-owner",
+      "input": {
+        "postId": "post-auth-1",
+        "authorUserId": "owner-user"
+      }
+    },
+    {
+      "operation": "GetPostDetail",
+      "input": {
+        "postId": "post-auth-1",
+        "viewerUserId": "other-user"
+      },
+      "expectData": []
+    }
+  ]
+}

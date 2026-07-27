@@ -1,0 +1,22 @@
+version: lacify.dev/operation/v1
+name: GetFollowing
+kind: query
+sql: ./get-following.sql
+input:
+  userId:
+    type: string
+    required: true
+  cursorUpdatedAt:
+    type: integer
+    required: true
+  cursorUserId:
+    type: string
+    required: true
+result:
+  mode: many
+  maxRows: 50
+  fields:
+    userId:
+      type: string
+    followedAt:
+      type: integer

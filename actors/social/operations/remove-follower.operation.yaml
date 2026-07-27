@@ -1,0 +1,20 @@
+version: lacify.dev/operation/v1
+name: RemoveFollower
+kind: command
+sql: ./remove-follower.sql
+input:
+  ownerUserId:
+    type: string
+    required: true
+  followerUserId:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    followerUserId:
+      type: string
+    ownerUserId:
+      type: string
+    following:
+      type: boolean

@@ -1,0 +1,17 @@
+version: lacify.dev/operation/v1
+name: BindGoogleIdentity
+kind: command
+sql: ./bind-google-identity.sql
+input:
+  googleSubject:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    googleSubject:
+      type: string
+    sessionVersion:
+      type: integer

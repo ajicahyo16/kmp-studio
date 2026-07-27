@@ -1,0 +1,31 @@
+{
+  "name": "create and read a private note",
+  "actor": "Workspace",
+  "partition": "workspace-test",
+  "steps": [
+    {
+      "operation": "CreateNote",
+      "idempotencyKey": "fixture-note-1",
+      "input": {
+        "noteId": "note-1",
+        "title": "Private note",
+        "body": "Only this workspace can read it."
+      },
+      "expectData": {
+        "id": "note-1",
+        "title": "Private note"
+      }
+    },
+    {
+      "operation": "GetNote",
+      "input": {
+        "noteId": "note-1"
+      },
+      "expectData": {
+        "id": "note-1",
+        "title": "Private note",
+        "body": "Only this workspace can read it."
+      }
+    }
+  ]
+}

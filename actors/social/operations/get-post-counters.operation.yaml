@@ -1,0 +1,19 @@
+version: lacify.dev/operation/v1
+name: GetPostCounters
+kind: query
+sql: ./get-post-counters.sql
+input:
+  postId:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    postId:
+      type: string
+    likesCount:
+      type: integer
+    commentsCount:
+      type: integer
+    repostsCount:
+      type: integer

@@ -1,0 +1,26 @@
+version: lacify.dev/operation/v1
+name: ReportPost
+kind: command
+sql: ./report-post.sql
+input:
+  reportId:
+    type: string
+    required: true
+  postId:
+    type: string
+    required: true
+  reporterUserId:
+    type: string
+    required: true
+  reason:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    reportId:
+      type: string
+    postId:
+      type: string
+    reporterUserId:
+      type: string

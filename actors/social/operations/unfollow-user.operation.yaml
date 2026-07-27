@@ -1,0 +1,20 @@
+version: lacify.dev/operation/v1
+name: UnfollowUser
+kind: command
+sql: ./unfollow-user.sql
+input:
+  followerUserId:
+    type: string
+    required: true
+  followingUserId:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    followerUserId:
+      type: string
+    followingUserId:
+      type: string
+    following:
+      type: boolean

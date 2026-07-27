@@ -1,0 +1,12 @@
+version: lacify.dev/operation/v1
+name: CompleteOnboarding
+kind: command
+sql: ./complete-onboarding.sql
+input: {}
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    onboardingCompleted:
+      type: boolean

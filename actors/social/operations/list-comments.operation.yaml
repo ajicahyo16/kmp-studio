@@ -1,0 +1,39 @@
+version: lacify.dev/operation/v1
+name: ListComments
+kind: query
+sql: ./list-comments.sql
+input:
+  postId:
+    type: string
+    required: true
+  viewerUserId:
+    type: string
+    required: true
+  snapshotAt:
+    type: integer
+    required: true
+  cursorCreatedAt:
+    type: integer
+    required: true
+  cursorCommentId:
+    type: string
+    required: true
+result:
+  mode: many
+  maxRows: 21
+  fields:
+    commentId:
+      type: string
+    parentCommentId:
+      type: string
+      nullable: true
+    authorUserId:
+      type: string
+    content:
+      type: string
+    createdAt:
+      type: integer
+    likesCount:
+      type: integer
+    likedByViewer:
+      type: boolean

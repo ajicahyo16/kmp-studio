@@ -1,0 +1,23 @@
+version: lacify.dev/operation/v1
+name: SetCommentLike
+kind: command
+sql: ./set-comment-like.sql
+input:
+  commentId:
+    type: string
+    required: true
+  userId:
+    type: string
+    required: true
+  liked:
+    type: integer
+    required: true
+result:
+  mode: optional
+  fields:
+    commentId:
+      type: string
+    userId:
+      type: string
+    liked:
+      type: integer

@@ -1,0 +1,18 @@
+version: lacify.dev/operation/v1
+name: DeletePost
+kind: command
+sql: ./delete-post.sql
+input:
+  postId:
+    type: string
+    required: true
+  authorUserId:
+    type: string
+    required: true
+result:
+  mode: optional
+  fields:
+    postId:
+      type: string
+    deletedAt:
+      type: integer

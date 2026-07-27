@@ -1,0 +1,20 @@
+version: lacify.dev/operation/v1
+name: FollowUser
+kind: command
+sql: ./follow-user.sql
+input:
+  followerUserId:
+    type: string
+    required: true
+  followingUserId:
+    type: string
+    required: true
+result:
+  mode: one
+  fields:
+    followerUserId:
+      type: string
+    followingUserId:
+      type: string
+    following:
+      type: boolean

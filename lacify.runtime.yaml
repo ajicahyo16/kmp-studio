@@ -1,5 +1,6 @@
 version: lacify.dev/v1
-project: pos-kotlin
+project: sebelah-v1
 runtime: request-response
 actors:
-  - ./actors/workspace/actor.yaml
+  - ./actors/identity/actor.yaml
+  - ./actors/social/actor.yaml

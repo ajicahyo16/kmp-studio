@@ -1,0 +1,17 @@
+version: lacify.dev/operation/v1
+name: GetTopRanks
+kind: query
+sql: ./get-top-ranks.sql
+input: {}
+result:
+  mode: many
+  maxRows: 20
+  fields:
+    userId:
+      type: string
+    followersCount:
+      type: integer
+    followingCount:
+      type: integer
+    socialScore:
+      type: integer

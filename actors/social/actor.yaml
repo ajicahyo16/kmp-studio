@@ -1,0 +1,37 @@
+version: lacify.dev/actor/v1
+name: Social
+description: Owns one community's posts, comments, reactions, reposts, and public follow graph.
+partitionBy: communityId
+storage: sqlite
+commands:
+  - CreatePost
+  - CreateComment
+  - SetPostLike
+  - SetCommentLike
+  - Repost
+  - FollowUser
+  - UnfollowUser
+  - RemoveFollower
+  - DeletePost
+  - ReportPost
+operations:
+  - ./operations/create-post.operation.yaml
+  - ./operations/create-comment.operation.yaml
+  - ./operations/set-post-like.operation.yaml
+  - ./operations/set-comment-like.operation.yaml
+  - ./operations/repost.operation.yaml
+  - ./operations/follow-user.operation.yaml
+  - ./operations/unfollow-user.operation.yaml
+  - ./operations/remove-follower.operation.yaml
+  - ./operations/delete-post.operation.yaml
+  - ./operations/report-post.operation.yaml
+  - ./operations/get-timeline.operation.yaml
+  - ./operations/get-post-detail.operation.yaml
+  - ./operations/list-comments.operation.yaml
+  - ./operations/list-new-comments.operation.yaml
+  - ./operations/get-post-counters.operation.yaml
+  - ./operations/get-profile-posts.operation.yaml
+  - ./operations/get-followers.operation.yaml
+  - ./operations/get-following.operation.yaml
+  - ./operations/get-post-reposters.operation.yaml
+  - ./operations/get-top-ranks.operation.yaml

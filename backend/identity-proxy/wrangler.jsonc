@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sebelah-v1-identity-proxy-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "vars": {
+    "LACIFY_RUNTIME_URL": "https://sebelah-v1-dev-runtime.ajicayo16.workers.dev"
+  }
+}

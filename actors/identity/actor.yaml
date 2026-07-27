@@ -1,0 +1,20 @@
+version: lacify.dev/actor/v1
+name: Identity
+description: Owns one Koni user's profile, onboarding reward, and session revocation state.
+partitionBy: userId
+storage: sqlite
+commands:
+  - CreateIdentityProfile
+  - BindGoogleIdentity
+  - UpdateIdentityProfile
+  - CompleteOnboarding
+  - ClaimNewUserSpin
+  - RevokeSessions
+operations:
+  - ./operations/create-identity-profile.operation.yaml
+  - ./operations/get-current-user.operation.yaml
+  - ./operations/bind-google-identity.operation.yaml
+  - ./operations/update-identity-profile.operation.yaml
+  - ./operations/complete-onboarding.operation.yaml
+  - ./operations/claim-new-user-spin.operation.yaml
+  - ./operations/revoke-sessions.operation.yaml

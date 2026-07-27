@@ -1,0 +1,12 @@
+version: lacify.dev/operation/v1
+name: RevokeSessions
+kind: command
+sql: ./revoke-sessions.sql
+input: {}
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    sessionVersion:
+      type: integer

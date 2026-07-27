@@ -1,0 +1,30 @@
+version: lacify.dev/operation/v1
+name: CreateIdentityProfile
+kind: command
+sql: ./create-identity-profile.sql
+input:
+  anonId:
+    type: string
+    required: true
+  username:
+    type: string
+    required: true
+  avatarCharacter:
+    type: string
+    required: true
+  avatarBackgroundHex:
+    type: string
+    required: true
+result:
+  mode: one
+  fields:
+    userId:
+      type: string
+    anonId:
+      type: string
+    username:
+      type: string
+    coins:
+      type: integer
+    onboardingCompleted:
+      type: boolean

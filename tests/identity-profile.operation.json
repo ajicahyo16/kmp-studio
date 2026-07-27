@@ -1,0 +1,52 @@
+{
+  "name": "create, update, and read an identity profile",
+  "actor": "Identity",
+  "partition": "user-test-1",
+  "steps": [
+    {
+      "operation": "CreateIdentityProfile",
+      "idempotencyKey": "create-user-test-1",
+      "input": {
+        "anonId": "anon-test-1",
+        "username": "wanderer",
+        "avatarCharacter": "vntenzjo",
+        "avatarBackgroundHex": "#6366F1"
+      },
+      "expectData": {
+        "userId": "user-test-1",
+        "anonId": "anon-test-1",
+        "username": "wanderer",
+        "coins": 0,
+        "onboardingCompleted": false
+      }
+    },
+    {
+      "operation": "UpdateIdentityProfile",
+      "idempotencyKey": "update-user-test-1",
+      "input": {
+        "username": "nightwanderer",
+        "avatarCharacter": "nova",
+        "avatarFrame": "silver",
+        "avatarBorder": "soft-glow",
+        "avatarBackgroundHex": "#4F46E5"
+      },
+      "expectData": {
+        "userId": "user-test-1",
+        "username": "nightwanderer",
+        "avatarCharacter": "nova",
+        "avatarFrame": "silver",
+        "avatarBorder": "soft-glow",
+        "avatarBackgroundHex": "#4F46E5"
+      }
+    },
+    {
+      "operation": "CompleteOnboarding",
+      "idempotencyKey": "complete-onboarding-user-test-1",
+      "input": {},
+      "expectData": {
+        "userId": "user-test-1",
+        "onboardingCompleted": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+version: lacify.dev/operation/v1
+name: GetCurrentUser
+kind: query
+sql: ./get-current-user.sql
+input: {}
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    anonId:
+      type: string
+    googleSubject:
+      type: string
+      nullable: true
+    username:
+      type: string
+    avatarCharacter:
+      type: string
+    avatarFrame:
+      type: string
+      nullable: true
+    avatarBorder:
+      type: string
+      nullable: true
+    avatarBackgroundHex:
+      type: string
+    points:
+      type: integer
+    charm:
+      type: integer
+    coins:
+      type: integer
+    onboardingCompleted:
+      type: boolean
+    spinClaimed:
+      type: boolean
+    lastSpinReward:
+      type: integer
+      nullable: true
+    sessionVersion:
+      type: integer

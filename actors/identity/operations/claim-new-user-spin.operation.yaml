@@ -1,0 +1,16 @@
+version: lacify.dev/operation/v1
+name: ClaimNewUserSpin
+kind: command
+sql: ./claim-new-user-spin.sql
+input: {}
+result:
+  mode: optional
+  fields:
+    userId:
+      type: string
+    rewardCoins:
+      type: integer
+    coins:
+      type: integer
+    spinClaimed:
+      type: boolean
