@@ -21,7 +21,7 @@ class StudioComponentRegistryTest {
     fun `component search matches name category and kind`() {
         assertEquals(listOf("component-post-card"), ProjectStudioRegistry.registry.search("Post Card").map { it.id })
         assertTrue(ProjectStudioRegistry.registry.search("Controls").any { it.id == "component-button" })
-        assertEquals(3, ProjectStudioRegistry.registry.search("Component").size)
+        assertEquals(4, ProjectStudioRegistry.registry.search("Component").size)
     }
 
     @Test

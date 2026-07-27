@@ -77,7 +77,7 @@ fun PreviewErrorUI(
                     Text(
                         text = "Preview Crashed",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
                     
@@ -293,7 +293,7 @@ fun CompactPreviewErrorUI(
             Text(
                 text = "Preview Crashed",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
             
