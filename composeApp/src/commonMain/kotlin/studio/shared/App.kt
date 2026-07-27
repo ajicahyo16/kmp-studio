@@ -268,6 +268,7 @@ fun App(
     darkTheme: Boolean = isSystemInDarkTheme(),
     identityRepository: IdentityRepository? = null,
     socialRepository: SocialRepository? = null,
+    isAppInForeground: Boolean = true,
     googleIdTokenProvider: (suspend () -> String?)? = null
 ) {
     AppTheme(darkTheme = darkTheme) {
@@ -984,11 +985,15 @@ fun App(
                                 LaunchedEffect(
                                     socialRepository,
                                     post.id,
-                                    commentSnapshotAt
+                                    commentSnapshotAt,
+                                    isAppInForeground
                                 ) {
                                     val repository =
                                         socialRepository ?: return@LaunchedEffect
-                                    if (commentSnapshotAt <= 0L) {
+                                    if (
+                                        commentSnapshotAt <= 0L ||
+                                        !isAppInForeground
+                                    ) {
                                         return@LaunchedEffect
                                     }
                                     while (true) {

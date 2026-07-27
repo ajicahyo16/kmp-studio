@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
@@ -14,6 +17,13 @@ import studio.shared.App
 import studio.shared.environment.DevicePlatform
 
 class MainActivity : ComponentActivity() {
+    private var appInForeground by mutableStateOf(false)
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        appInForeground = hasFocus
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -41,6 +51,7 @@ class MainActivity : ComponentActivity() {
                 darkTheme = darkTheme,
                 identityRepository = identityRepository,
                 socialRepository = socialRepository,
+                isAppInForeground = appInForeground,
                 googleIdTokenProvider = {
                     googleIdentityProvider.requestIdToken(this@MainActivity)
                 }
