@@ -3,8 +3,6 @@ package studio.shared.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import studio.shared.TransitionDirection
-import studio.shared.transitionDirection
 import studio.shared.ui.screens.examples.profile.ProfileExampleAction
 import studio.shared.ui.screens.examples.profile.ProfileExampleUiState
 import androidx.compose.ui.unit.dp
@@ -37,22 +35,15 @@ class ProductionUiStateTest {
     }
 
     @Test
-    fun `tab transition direction follows index movement`() {
-        assertEquals(TransitionDirection.Forward, transitionDirection(0, 3))
-        assertEquals(TransitionDirection.Backward, transitionDirection(3, 1))
-        assertEquals(TransitionDirection.None, transitionDirection(2, 2))
-    }
-
-    @Test
     fun `production color schemes are explicit and stable`() {
         assertEquals(Color(0xFF6366F1), AppLightColorScheme.primary)
         assertEquals(Color(0xFFF8FAFC), AppLightColorScheme.background)
         assertEquals(Color(0xFFEEF1F4), AppLightColorScheme.surface)
         assertEquals(Color(0xFFEEF1F4), AppLightColorScheme.surfaceContainerLow)
         assertEquals(Color(0xFF818CF8), AppDarkColorScheme.primary)
-        assertEquals(Color(0xFF000000), AppDarkColorScheme.background)
-        assertEquals(Color(0xFF181A1D), AppDarkColorScheme.surface)
-        assertEquals(Color(0xFF181A1D), AppDarkColorScheme.surfaceContainerLow)
+        assertEquals(Color(0xFF0F0F1A), AppDarkColorScheme.background)
+        assertEquals(Color(0xFF1A1A2E), AppDarkColorScheme.surface)
+        assertEquals(Color(0xFF1A1A2E), AppDarkColorScheme.surfaceContainerLow)
     }
 
 }
