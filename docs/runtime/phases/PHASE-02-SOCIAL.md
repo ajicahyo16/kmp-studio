@@ -4,9 +4,11 @@
 
 `Complete`
 
-- Review: `review_542e43efb4b4d187bb25d436ff4fa8ab256fcebd`
-- Development revision: `revision_ee06005d-f512-4003-85ab-8ccc8f9a2378`
-- Proxy deployment: `ebbf564e-bf61-40ac-bbaa-0385b58bb2e2`
+- Review: `review_ea7b6f256a49b0681428dea882d03dfd584fe153`
+- Development revision: `revision_15abccc3-c44a-4e46-b54d-5c4c77ff0744`
+- Immutable release: `release_dbde07c2d39c4edf7bb90695`
+- Development deployment: `deploy_dbde07c2d39c4edf7b_dev`
+- Proxy deployment: `1f4e0b68-aba6-4f29-88e7-e27d977f3d14`
 - Verification: 4 deterministic operation tests, `lacify doctor` tanpa
   blocker, proxy health `200`, dan protected Social endpoints `401` tanpa
   session.
@@ -76,6 +78,9 @@ pengguna menyimpan referensi public user ID, bukan menyalin data privat Identity
   dan stable ID.
 - Comment detail mengambil snapshot 20 item, memuat halaman lama dengan cursor,
   dan melakukan incremental delta sync hanya selama detail post terbuka.
+- Proxy memprioritaskan `ListComments` dan `ListNewComments`; compatibility
+  fallback melalui `GetPostDetail` dipertahankan sementara sebagai safety net
+  selama regression test perangkat.
 - Merge komentar selalu deduplicate berdasarkan `commentId`; komentar balasan
   yang parent-nya belum termuat tetap terlihat dan kembali terkelompok setelah
   parent masuk dari halaman berikutnya.
